@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.page-shell {
+	min-height: 100vh;
+	background: linear-gradient(to bottom, #f1f5f9 0%, #f8fafc 45%, #ffffff 100%);
+	padding: 3rem 0;
+}
+
+.page-container {
+	width: 100%;
+	max-width: 80rem;
+	margin: 0 auto;
+	padding: 0 1rem;
+}
+
+.page-header {
+	margin-bottom: 3rem;
+	text-align: center;
+}
+
+.page-kicker {
+	color: #1d4ed8;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+.page-title {
+	margin-top: 0.5rem;
+	color: #0f172a;
+	font-size: 1.875rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.page-subtitle {
+	max-width: 48rem;
+	margin: 1rem auto 0;
+	color: #475569;
+	font-size: 1rem;
+	line-height: 1.7;
+}
+
+.surface-card {
+	border: 1px solid #e2e8f0;
+	border-radius: 1rem;
+	background-color: #ffffff;
+	padding: 1.5rem;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.section-title {
+	color: #0f172a;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.section-text {
+	color: #475569;
+	line-height: 1.7;
+}
+
+@media (min-width: 640px) {
+	.page-title {
+		font-size: 2.25rem;
+	}
+
+	.page-subtitle {
+		font-size: 1.125rem;
+	}
+
+	.surface-card {
+		padding: 2rem;
+	}
+}
