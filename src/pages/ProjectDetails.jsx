@@ -17,15 +17,23 @@ import Service from "@/service/service";
 
 const api = new Service();
 
+const defaultInquirySettings = {
+  developedByLabel: "Developed by",
+  developedByDefault: "Shree Jalaram Estate Agency",
+  cardTitle: "Please share your contact",
+  buttonLabel: "Get Offer",
+  note: "Limited time offers available",
+};
+
 export default function ProjectDetails() {
   const [loading, setLoading] = useState(true);
   const [project, setProject] = useState(null);
+  const [inquirySettings, setInquirySettings] = useState(defaultInquirySettings);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [leadForm, setLeadForm] = useState({
     name: "",
     mobile: "",
-    consent: false,
   });
   const [submittingLead, setSubmittingLead] = useState(false);
 
@@ -68,6 +76,35 @@ export default function ProjectDetails() {
       setCurrentImageIndex(0);
     };
   }, [location.state, projectSlug]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchInquirySettings = async () => {
+      try {
+        const response = await api.get("/content/inquiry");
+
+        if (!mounted) {
+          return;
+        }
+
+        setInquirySettings({
+          ...defaultInquirySettings,
+          ...(response?.data || {}),
+        });
+      } catch {
+        if (mounted) {
+          setInquirySettings(defaultInquirySettings);
+        }
+      }
+    };
+
+    fetchInquirySettings();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const images = useMemo(() => {
     const list = Array.isArray(project?.images) && project.images.length
@@ -167,12 +204,13 @@ export default function ProjectDetails() {
 
   const contactCard = useMemo(() => {
     return {
-      developedBy: project?.developedBy || "Shree Jalaram Estate Agency",
-      title: project?.contactTitle || "Please share your contact",
-      note: project?.contactNote || "Limited time offers available",
-      buttonLabel: project?.contactButtonLabel || "Get Offer",
+      developedByLabel: inquirySettings.developedByLabel || defaultInquirySettings.developedByLabel,
+      developedBy: project?.developedBy || inquirySettings.developedByDefault || defaultInquirySettings.developedByDefault,
+      title: project?.contactTitle || inquirySettings.cardTitle || defaultInquirySettings.cardTitle,
+      note: project?.contactNote || inquirySettings.note || defaultInquirySettings.note,
+      buttonLabel: project?.contactButtonLabel || inquirySettings.buttonLabel || defaultInquirySettings.buttonLabel,
     };
-  }, [project]);
+  }, [project, inquirySettings]);
 
   const brochureDownloadUrl = useMemo(() => {
     const projectSpecificUrl = project?.brochureUrl || project?.brochure || project?.brochurePdf;
@@ -252,11 +290,11 @@ export default function ProjectDetails() {
   };
 
   const handleLeadChange = (event) => {
-    const { name, value, type, checked } = event.target;
+    const { name, value } = event.target;
 
     setLeadForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
   };
 
@@ -273,11 +311,6 @@ export default function ProjectDetails() {
       return;
     }
 
-    if (!leadForm.consent) {
-      toast.error("Please accept the contact consent.");
-      return;
-    }
-
     setSubmittingLead(true);
 
     try {
@@ -289,7 +322,7 @@ export default function ProjectDetails() {
         name: leadForm.name,
         mobile: leadForm.mobile,
         message: `Lead request for ${project?.title || "project"}`,
-        consent: leadForm.consent,
+        consent: true,
         ...(isValidProjectId ? { projectId: rawProjectId } : {}),
       };
 
@@ -298,7 +331,6 @@ export default function ProjectDetails() {
       setLeadForm({
         name: "",
         mobile: "",
-        consent: false,
       });
     } catch (error) {
       toast.error("Unable to submit your inquiry right now.");
@@ -649,7 +681,7 @@ export default function ProjectDetails() {
               </div>
 
               <aside className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:p-8 xl:sticky xl:top-28 xl:self-start">
-                <p className="text-sm text-slate-500">Developed by</p>
+                <p className="text-sm text-slate-500">{contactCard.developedByLabel}</p>
                 <p className="mt-2 text-2xl font-black text-slate-950">
                   {contactCard.developedBy}
                 </p>
@@ -678,18 +710,6 @@ export default function ProjectDetails() {
                     className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
                     disabled={submittingLead}
                   />
-
-                  <label className="flex items-start gap-3 text-sm leading-6 text-slate-700">
-                    <input
-                      type="checkbox"
-                      name="consent"
-                      checked={leadForm.consent}
-                      onChange={handleLeadChange}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                      disabled={submittingLead}
-                    />
-                    I agree to be contacted by Shree Jalaram Estate Agency.
-                  </label>
 
                   <button
                     type="submit"

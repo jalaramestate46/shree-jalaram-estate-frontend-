@@ -1,26 +1,69 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Service from "@/service/service";
 
 const api = new Service();
 
+const defaultContactInfo = {
+  email: "shreejalarmestateagency@gmail.com",
+  phone: "+91 98980 82218",
+  address: "117, Mahalaxmi Square, Near L.P Savani Circle, Adajan, Surat, Gujarat 395009",
+};
+
 const ContactUs = () => {
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+  const [isLoadingContactInfo, setIsLoadingContactInfo] = useState(true);
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
     email: "",
     message: "",
-    consent: false,
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadContactInfo = async () => {
+      try {
+        const response = await api.get("/content/contact");
+        const data = response?.data || response;
+
+        if (isMounted && data) {
+          setContactInfo({
+            email: String(data.email || defaultContactInfo.email),
+            phone: String(data.phone || defaultContactInfo.phone),
+            address: String(data.address || defaultContactInfo.address),
+          });
+        }
+      } catch (error) {
+        if (isMounted) {
+          setContactInfo(defaultContactInfo);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingContactInfo(false);
+        }
+      }
+    };
+
+    loadContactInfo();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const mailHref = `mailto:${contactInfo.email}`;
+  const phoneHref = `tel:${contactInfo.phone.replace(/\s+/g, "")}`;
+
   const handleChange = (event) => {
-    const { name, value, type, checked } = event.target;
+    const { name, value } = event.target;
 
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
   };
 
@@ -45,11 +88,6 @@ const ContactUs = () => {
       return false;
     }
 
-    if (!formData.consent) {
-      toast.error("Please accept consent to continue");
-      return false;
-    }
-
     return true;
   };
 
@@ -69,7 +107,7 @@ const ContactUs = () => {
         mobile: formData.mobile,
         email: formData.email,
         message: formData.message,
-        consent: formData.consent,
+        consent: true,
       });
       toast.success("Inquiry submitted successfully");
 
@@ -78,7 +116,6 @@ const ContactUs = () => {
         mobile: "",
         email: "",
         message: "",
-        consent: false,
       });
     } catch (error) {
       toast.error("Unable to submit inquiry. Please try again.");
@@ -103,28 +140,27 @@ const ContactUs = () => {
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900 sm:text-3xl">Chat with us</h3>
                   <a
-                    href="mailto:shreejalaramestateagency@gmail.com"
+                    href={mailHref}
                     className="mt-2 inline-block text-xl font-semibold text-blue-600 underline decoration-blue-300 underline-offset-4 transition hover:text-blue-700"
                   >
-                    shreejalaramestateagency@gmail.com
+                    {isLoadingContactInfo ? defaultContactInfo.email : contactInfo.email}
                   </a>
                 </div>
 
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900 sm:text-3xl">Call us</h3>
                   <a
-                    href="tel:+919898082218"
+                    href={phoneHref}
                     className="mt-2 inline-block text-xl font-semibold text-blue-600 underline decoration-blue-300 underline-offset-4 transition hover:text-blue-700"
                   >
-                    +91 98980 82218
+                    {isLoadingContactInfo ? defaultContactInfo.phone : contactInfo.phone}
                   </a>
                 </div>
 
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900 sm:text-3xl">Visit us</h3>
                   <p className="mt-2 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl">
-                    117, Mahalaxmi Square, Near L.P Savani Circle, Adajan,
-                    Surat, Gujarat 395009
+                    {isLoadingContactInfo ? defaultContactInfo.address : contactInfo.address}
                   </p>
                 </div>
               </div>
@@ -173,18 +209,6 @@ const ContactUs = () => {
                   className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
                   disabled={isSubmitting}
                 />
-
-                <label className="flex items-start gap-3 text-sm text-slate-700 sm:text-base">
-                  <input
-                    type="checkbox"
-                    name="consent"
-                    checked={formData.consent}
-                    onChange={handleChange}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    disabled={isSubmitting}
-                  />
-                  I agree to be contacted by Shree Jalaram Estate Agency.
-                </label>
 
                 <button
                   type="submit"

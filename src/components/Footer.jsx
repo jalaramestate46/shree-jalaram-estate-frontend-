@@ -5,9 +5,58 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Service from "@/service/service";
+
+const api = new Service();
+
+const defaultContactInfo = {
+  email: "shreejalarmestateagency@gmail.com",
+  phone: "+91 98980 82218",
+  address: "117, Mahalaxmi Square, Near L.P Savani Circle, Adajan, Surat 395009",
+  facebook: "",
+  instagram: "",
+  whatsapp: "https://wa.me/919898082218",
+  youtube: "",
+};
 
 export default function Footer() {
+  const [contactInfo, setContactInfo] = useState(defaultContactInfo);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadContactInfo = async () => {
+      try {
+        const response = await api.get("/content/contact");
+        const data = response?.data || response || {};
+
+        if (!isMounted) {
+          return;
+        }
+
+        setContactInfo({
+          ...defaultContactInfo,
+          ...data,
+        });
+      } catch {
+        if (isMounted) {
+          setContactInfo(defaultContactInfo);
+        }
+      }
+    };
+
+    loadContactInfo();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const safePhoneHref = `tel:${String(contactInfo.phone || "").replace(/\s+/g, "")}`;
+  const safeMailHref = `mailto:${String(contactInfo.email || "")}`;
+
   return (
     <footer className="bg-gray-800 py-14 text-white">
       <div className="container mx-auto px-4">
@@ -31,29 +80,37 @@ export default function Footer() {
 
             <div className="mt-6 flex items-center gap-3">
               <a
-                href="#"
+                href={contactInfo.facebook || "#"}
                 aria-label="Facebook"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-blue-600"
               >
                 <FaFacebook className="h-5 w-5" />
               </a>
               <a
-                href="#"
+                href={contactInfo.instagram || "#"}
                 aria-label="Instagram"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-pink-600"
               >
                 <FaInstagram className="h-5 w-5" />
               </a>
               <a
-                href="https://wa.me/919898082218"
+                href={contactInfo.whatsapp || "https://wa.me/919898082218"}
                 aria-label="WhatsApp"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-green-500"
               >
                 <FaWhatsapp className="h-5 w-5" />
               </a>
               <a
-                href="#"
+                href={contactInfo.youtube || "#"}
                 aria-label="YouTube"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-red-600"
               >
                 <FaYoutube className="h-5 w-5" />
@@ -102,19 +159,18 @@ export default function Footer() {
             <address className="space-y-3 text-xl not-italic text-gray-300">
               <p className="flex items-start gap-2">
                 <FiMapPin className="mt-1 h-5 w-5 text-gray-200" />
-                117, Mahalaxmi Square, Near L.P Savani Circle, Adajan, Surat
-                395009
+                {contactInfo.address}
               </p>
-              <a href="tel:+919898082218" className="flex items-center gap-2 transition hover:text-white">
+              <a href={safePhoneHref} className="flex items-center gap-2 transition hover:text-white">
                 <FiPhone className="h-5 w-5 text-gray-200" />
-                +91 98980 82218
+                {contactInfo.phone}
               </a>
               <a
-                href="mailto:shreejalaramestateagency@gmail.com"
+                href={safeMailHref}
                 className="flex items-center gap-2 break-all transition hover:text-white"
               >
                 <FiMail className="h-5 w-5 text-gray-200" />
-                shreejalaramestateagency@gmail.com
+                {contactInfo.email}
               </a>
             </address>
           </div>

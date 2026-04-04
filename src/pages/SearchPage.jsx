@@ -3,15 +3,32 @@ import { FiBriefcase, FiHome, FiSearch } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import PropertyCard from "@/components/PropertyCardItem";
 import { propertyService } from "@/service/propertyService";
-import { commercial, residential } from "@/utils/constant";
+import { searchService } from "@/service/searchService";
+
+const defaultSearchSettings = {
+  pageTitle: "Search Properties In Surat",
+  pageDescription:
+    "Find residential and commercial properties with filters for buy, rent, BHK, location, and category.",
+  heroImage: "",
+  transactionTypeOptions: ["Buy", "Rent"],
+  propertyTypeOptions: ["Residential", "Commercial"],
+  categoryResidential: ["Apartment", "Bungalows", "Farmhouses", "Plot", "PG"],
+  categoryCommercial: ["Shop", "Commercial plots", "Showrooms", "Office"],
+  showPropertySubtype: false,
+  showBathrooms: false,
+  propertySubtypeResidential: ["Apartment", "Bungalows", "Farmhouses", "Plot"],
+  propertySubtypeCommercial: ["Shop", "Commercial plots", "Showrooms", "Office"],
+  bhkOptions: ["1", "2", "3", "4", "5"],
+  bathroomOptions: ["1", "2", "3"],
+};
 
 const initialFilters = {
   transactionType: "all",
   category: "all",
   propertyType: "all",
   bedrooms: "",
-  bathrooms: "",
   subCategory: "all",
+  bathrooms: "",
 };
 
 export default function SearchPage() {
@@ -19,6 +36,7 @@ export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [filters, setFilters] = useState(initialFilters);
+  const [searchSettings, setSearchSettings] = useState(defaultSearchSettings);
   const [isLoading, setIsLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -26,7 +44,26 @@ export default function SearchPage() {
 
   const title = searchParams.get("q") || "";
 
+  const transactionTypeOptions = useMemo(() => {
+    return Array.isArray(searchSettings.transactionTypeOptions) && searchSettings.transactionTypeOptions.length
+      ? searchSettings.transactionTypeOptions
+      : defaultSearchSettings.transactionTypeOptions;
+  }, [searchSettings]);
+
+  const propertyTypeOptions = useMemo(() => {
+    return Array.isArray(searchSettings.propertyTypeOptions) && searchSettings.propertyTypeOptions.length
+      ? searchSettings.propertyTypeOptions
+      : defaultSearchSettings.propertyTypeOptions;
+  }, [searchSettings]);
+
   const categoryOptions = useMemo(() => {
+    const residential = Array.isArray(searchSettings.categoryResidential) && searchSettings.categoryResidential.length
+      ? searchSettings.categoryResidential
+      : defaultSearchSettings.categoryResidential;
+    const commercial = Array.isArray(searchSettings.categoryCommercial) && searchSettings.categoryCommercial.length
+      ? searchSettings.categoryCommercial
+      : defaultSearchSettings.categoryCommercial;
+
     if (filters.propertyType === "Residential") {
       return residential;
     }
@@ -36,24 +73,48 @@ export default function SearchPage() {
     }
 
     return [...new Set([...residential, ...commercial])];
-  }, [filters.propertyType]);
+  }, [filters.propertyType, searchSettings]);
 
   const subCategoryOptions = useMemo(() => {
-    const residential_sub = ["Apartment", "Bungalows", "Farmhouses", "Plot"];
-    const commercial_sub = ["Shop", "Commercial plots", "Showrooms", "Office"];
-    
+    if (!searchSettings.showPropertySubtype) {
+      return [];
+    }
+
     if (filters.propertyType === "Residential") {
-      return residential_sub;
+      return Array.isArray(searchSettings.propertySubtypeResidential)
+        ? searchSettings.propertySubtypeResidential
+        : defaultSearchSettings.propertySubtypeResidential;
     }
 
     if (filters.propertyType === "Commercial") {
-      return commercial_sub;
+      return Array.isArray(searchSettings.propertySubtypeCommercial)
+        ? searchSettings.propertySubtypeCommercial
+        : defaultSearchSettings.propertySubtypeCommercial;
     }
 
-    return [...new Set([...residential_sub, ...commercial_sub])];
-  }, [filters.propertyType]);
+    return [
+      ...new Set([
+        ...(Array.isArray(searchSettings.propertySubtypeResidential)
+          ? searchSettings.propertySubtypeResidential
+          : defaultSearchSettings.propertySubtypeResidential),
+        ...(Array.isArray(searchSettings.propertySubtypeCommercial)
+          ? searchSettings.propertySubtypeCommercial
+          : defaultSearchSettings.propertySubtypeCommercial),
+      ]),
+    ];
+  }, [filters.propertyType, searchSettings]);
 
-  const bhkOptions = ["1", "2", "3", "4", "5"];
+  const bhkOptions = useMemo(() => {
+    return Array.isArray(searchSettings.bhkOptions) && searchSettings.bhkOptions.length
+      ? searchSettings.bhkOptions
+      : defaultSearchSettings.bhkOptions;
+  }, [searchSettings]);
+
+  const bathroomOptions = useMemo(() => {
+    return Array.isArray(searchSettings.bathroomOptions) && searchSettings.bathroomOptions.length
+      ? searchSettings.bathroomOptions
+      : defaultSearchSettings.bathroomOptions;
+  }, [searchSettings]);
 
   const fetchSearch = async (nextFilters = filters, nextTitle = title) => {
     const params = {
@@ -66,8 +127,8 @@ export default function SearchPage() {
         ? { propertyType: nextFilters.propertyType }
         : {}),
       ...(nextFilters.bedrooms ? { bedrooms: nextFilters.bedrooms } : {}),
-      ...(nextFilters.bathrooms ? { bathrooms: nextFilters.bathrooms } : {}),
       ...(nextFilters.subCategory !== "all" ? { subCategory: nextFilters.subCategory } : {}),
+      ...(nextFilters.bathrooms ? { bathrooms: nextFilters.bathrooms } : {}),
     };
 
     setIsLoading(true);
@@ -102,6 +163,35 @@ export default function SearchPage() {
   }, [title]);
 
   useEffect(() => {
+    let mounted = true;
+
+    const loadSearchSettings = async () => {
+      try {
+        const response = await searchService.getSettings();
+
+        if (!mounted) {
+          return;
+        }
+
+        setSearchSettings({
+          ...defaultSearchSettings,
+          ...(response?.data || {}),
+        });
+      } catch {
+        if (mounted) {
+          setSearchSettings(defaultSearchSettings);
+        }
+      }
+    };
+
+    loadSearchSettings();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (hasLoadedRef.current && title === searchQuery) {
       return;
     }
@@ -112,12 +202,21 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <section className="bg-blue-700 py-12 text-white">
+      <section
+        className="py-12 text-white"
+        style={searchSettings.heroImage
+          ? {
+              backgroundImage: `linear-gradient(rgba(30, 64, 175, 0.88), rgba(30, 64, 175, 0.88)), url(${searchSettings.heroImage})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : { backgroundColor: "#1d4ed8" }}
+      >
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-4xl">
-            <h1 className="mb-3 text-3xl font-bold">Search Properties In Surat</h1>
+            <h1 className="mb-3 text-3xl font-bold">{searchSettings.pageTitle}</h1>
             <p className="mb-6 text-base text-blue-100">
-              Find residential and commercial properties with filters for buy, rent, BHK, location, and category.
+              {searchSettings.pageDescription}
             </p>
 
             <div className="relative">
@@ -186,38 +285,23 @@ export default function SearchPage() {
                     />
                     <span className="ml-2 text-gray-600">All</span>
                   </label>
-
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      checked={filters.transactionType === "Buy"}
-                      onChange={() =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          transactionType: "Buy",
-                          category: "all",
-                        }))
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="ml-2 text-gray-600">Buy</span>
-                  </label>
-
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      checked={filters.transactionType === "Rent"}
-                      onChange={() =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          transactionType: "Rent",
-                          category: "all",
-                        }))
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="ml-2 text-gray-600">Rent</span>
-                  </label>
+                  {transactionTypeOptions.map((transactionType) => (
+                    <label key={transactionType} className="flex items-center">
+                      <input
+                        type="radio"
+                        checked={filters.transactionType === transactionType}
+                        onChange={() =>
+                          setFilters((prev) => ({
+                            ...prev,
+                            transactionType,
+                            category: "all",
+                          }))
+                        }
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span className="ml-2 text-gray-600">{transactionType}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -239,44 +323,27 @@ export default function SearchPage() {
                     />
                     <span className="ml-2 text-gray-600">All Properties</span>
                   </label>
-
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      checked={filters.propertyType === "Residential"}
-                      onChange={() =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          propertyType: "Residential",
-                          category: "all",
-                        }))
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="ml-2 flex items-center text-gray-600">
-                      <FiHome className="mr-1" />
-                      Residential
-                    </span>
-                  </label>
-
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      checked={filters.propertyType === "Commercial"}
-                      onChange={() =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          propertyType: "Commercial",
-                          category: "all",
-                        }))
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="ml-2 flex items-center text-gray-600">
-                      <FiBriefcase className="mr-1" />
-                      Commercial
-                    </span>
-                  </label>
+                  {propertyTypeOptions.map((propertyType) => (
+                    <label key={propertyType} className="flex items-center">
+                      <input
+                        type="radio"
+                        checked={filters.propertyType === propertyType}
+                        onChange={() =>
+                          setFilters((prev) => ({
+                            ...prev,
+                            propertyType,
+                            category: "all",
+                          }))
+                        }
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span className="ml-2 flex items-center text-gray-600">
+                        {propertyType === "Residential" ? <FiHome className="mr-1" /> : null}
+                        {propertyType === "Commercial" ? <FiBriefcase className="mr-1" /> : null}
+                        {propertyType}
+                      </span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -302,41 +369,43 @@ export default function SearchPage() {
                 </div>
               </div>
 
-              <div>
-                <h4 className="mb-3 font-medium text-gray-700">Property Subtype</h4>
-                <div className="space-y-2">
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      checked={filters.subCategory === "all"}
-                      onChange={() =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          subCategory: "all",
-                        }))
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="ml-2 text-gray-600">All</span>
-                  </label>
-                  {subCategoryOptions.map((subType) => (
-                    <label key={subType} className="flex items-center">
+              {searchSettings.showPropertySubtype && subCategoryOptions.length > 0 && (
+                <div>
+                  <h4 className="mb-3 font-medium text-gray-700">Property Subtype</h4>
+                  <div className="space-y-2">
+                    <label className="flex items-center">
                       <input
                         type="radio"
-                        checked={filters.subCategory === subType}
+                        checked={filters.subCategory === "all"}
                         onChange={() =>
                           setFilters((prev) => ({
                             ...prev,
-                            subCategory: subType,
+                            subCategory: "all",
                           }))
                         }
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
-                      <span className="ml-2 text-gray-600">{subType}</span>
+                      <span className="ml-2 text-gray-600">All</span>
                     </label>
-                  ))}
+                    {subCategoryOptions.map((subType) => (
+                      <label key={subType} className="flex items-center">
+                        <input
+                          type="radio"
+                          checked={filters.subCategory === subType}
+                          onChange={() =>
+                            setFilters((prev) => ({
+                              ...prev,
+                              subCategory: subType,
+                            }))
+                          }
+                          className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className="ml-2 text-gray-600">{subType}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {(filters.propertyType === "Residential" || filters.propertyType === "all") && (
                 <div>
@@ -376,7 +445,7 @@ export default function SearchPage() {
                 </div>
               )}
 
-              {(filters.propertyType === "Residential" || filters.propertyType === "all") && (
+              {searchSettings.showBathrooms && (filters.propertyType === "Residential" || filters.propertyType === "all") && (
                 <div>
                   <label htmlFor="bathrooms" className="mb-1 block font-medium text-gray-700">
                     Bathrooms
@@ -393,9 +462,11 @@ export default function SearchPage() {
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Any</option>
-                    <option value="1">1+</option>
-                    <option value="2">2+</option>
-                    <option value="3">3+</option>
+                    {bathroomOptions.map((bathroomOption) => (
+                      <option key={bathroomOption} value={bathroomOption}>
+                        {bathroomOption}+
+                      </option>
+                    ))}
                   </select>
                 </div>
               )}
