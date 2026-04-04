@@ -1,5 +1,6 @@
-{
-  "routes": [
+{  "env": {
+    "SKIP_PUPPETEER_PRERENDER": "1"
+  },  "routes": [
     {
       "handle": "filesystem"
     },

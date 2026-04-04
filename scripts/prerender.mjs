@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
-import puppeteer from "puppeteer";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -117,6 +116,15 @@ async function writeSnapshot(route, html) {
   await fs.writeFile(path.join(outputDir, "index.html"), html, "utf8");
 }
 
+async function createFallbackSnapshots(routes) {
+  const indexHtml = await fs.readFile(path.join(distDir, "index.html"), "utf8");
+
+  for (const route of routes) {
+    await writeSnapshot(route, indexHtml);
+    console.log(`Prepared static snapshot: ${route}`);
+  }
+}
+
 async function fetchSeoRoutes(apiBaseUrl) {
   if (!apiBaseUrl) {
     return fallbackRoutes;
@@ -163,14 +171,46 @@ async function prerender() {
   const siteUrl = process.env.VITE_SITE_URL || frontendEnv.VITE_SITE_URL || defaultSiteUrl;
   const routes = await fetchSeoRoutes(apiBaseUrl);
   const uniqueRoutes = [...new Set([...fallbackRoutes, ...routes])];
+  const shouldSkipBrowserPrerender =
+    process.env.VERCEL === "1" ||
+    process.env.CI === "true" ||
+    process.env.SKIP_PUPPETEER_PRERENDER === "1";
+
+  async function doFallbackPrerender() {
+    await createFallbackSnapshots(uniqueRoutes);
+    await writeSeoAssets(siteUrl, uniqueRoutes);
+    console.log("Browser prerender skipped for deployment environment.");
+  }
+
+  if (shouldSkipBrowserPrerender) {
+    await doFallbackPrerender();
+    return;
+  }
+
   const server = createStaticServer();
 
   await new Promise((resolve) => server.listen(4173, resolve));
 
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
+  let puppeteer;
+  try {
+    puppeteer = await import("puppeteer");
+  } catch (error) {
+    console.warn("Puppeteer import failed, using fallback prerender:", error.message || error);
+    await doFallbackPrerender();
+    return;
+  }
+
+  let browser;
+  try {
+    browser = await puppeteer.default.launch({
+      headless: true,
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    });
+  } catch (error) {
+    console.warn("Puppeteer launch failed, using fallback prerender:", error.message || error);
+    await doFallbackPrerender();
+    return;
+  }
 
   try {
     for (const route of uniqueRoutes) {
