@@ -31,12 +31,33 @@ export default function Header() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 10);
+    let rafId = 0;
 
-    onScroll();
-    window.addEventListener("scroll", onScroll);
+    const updateScrolledState = () => {
+      setIsScrolled((prev) => {
+        const next = window.scrollY > 10;
+        return prev === next ? prev : next;
+      });
+      rafId = 0;
+    };
 
-    return () => window.removeEventListener("scroll", onScroll);
+    const onScroll = () => {
+      if (rafId) {
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(updateScrolledState);
+    };
+
+    updateScrolledState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   const handleLogout = async () => {

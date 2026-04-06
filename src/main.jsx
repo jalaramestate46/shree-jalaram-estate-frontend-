@@ -8,11 +8,17 @@ import { persistedStore, store } from './redux/store.js'
 
 import './index.css'
 
+const persistLoading = (
+  <div className="flex min-h-screen items-center justify-center bg-slate-50">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
+  </div>
+);
+
 const app = (
   <StrictMode>
 
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistedStore}>
+      <PersistGate loading={persistLoading} persistor={persistedStore}>
         <RouteList />
       </PersistGate>
     </Provider>

@@ -15,7 +15,7 @@ export default function MasterLayout() {
 
         window.scrollTo({
             top: 0,
-            behavior: "smooth"
+            behavior: "auto"
         })
 
     }, [path]);

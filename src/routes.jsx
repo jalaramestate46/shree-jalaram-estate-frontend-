@@ -1,15 +1,29 @@
+import { Suspense, lazy } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import App from "./pages/App";
 import ErrorPage from "./pages/ErrorPage";
 import MasterLayout from "./layouts/MasterLayout";
-import AboutUs from "./pages/AboutUs";
-import PropertyDetails from "./pages/PropertyDetails";
-import SearchPage from "./pages/SearchPage";
-import ContactUs from "./pages/ContactUs";
-import PrecedentialProperty from "./pages/PrecedentialProperty";
-import ProjectsSection from "./pages/ProjectsSection";
-import ProjectDetails from "./pages/ProjectDetails";
-import ReviewsPage from "./pages/ReviewsPage";
+
+const App = lazy(() => import("./pages/App"));
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const PropertyDetails = lazy(() => import("./pages/PropertyDetails"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
+const PrecedentialProperty = lazy(() => import("./pages/PrecedentialProperty"));
+const ProjectsSection = lazy(() => import("./pages/ProjectsSection"));
+const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
+const ReviewsPage = lazy(() => import("./pages/ReviewsPage"));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
+    </div>
+  );
+}
+
+function withSuspense(element) {
+  return <Suspense fallback={<RouteFallback />}>{element}</Suspense>;
+}
 
 const router = createBrowserRouter([
   {
@@ -20,43 +34,43 @@ const router = createBrowserRouter([
       {
         index: true,
         path: "/",
-        element: <App />,
+        element: withSuspense(<App />),
       },
       {
         path: "/residential",
-        element: <PrecedentialProperty />,
+        element: withSuspense(<PrecedentialProperty />),
       },
       {
         path: "/commercial",
-        element: <PrecedentialProperty />,
+        element: withSuspense(<PrecedentialProperty />),
       },
       {
         path: "/search",
-        element: <SearchPage />,
+        element: withSuspense(<SearchPage />),
       },
       {
         path: "/property/:propertyId",
-        element: <PropertyDetails />,
+        element: withSuspense(<PropertyDetails />),
       },
       {
         path: "/aboutus",
-        element: <AboutUs />,
+        element: withSuspense(<AboutUs />),
       },
       {
         path: "/projects",
-        element: <ProjectsSection />,
+        element: withSuspense(<ProjectsSection />),
       },
       {
         path: "/project/:projectSlug",
-        element: <ProjectDetails />,
+        element: withSuspense(<ProjectDetails />),
       },
       {
         path: "/contactus",
-        element: <ContactUs />,
+        element: withSuspense(<ContactUs />),
       },
       {
         path: "/reviews",
-        element: <ReviewsPage />,
+        element: withSuspense(<ReviewsPage />),
       },
     ],
   },
