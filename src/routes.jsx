@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import ErrorPage from "./pages/ErrorPage";
 import MasterLayout from "./layouts/MasterLayout";
 
@@ -12,6 +12,14 @@ const PrecedentialProperty = lazy(() => import("./pages/PrecedentialProperty"));
 const ProjectsSection = lazy(() => import("./pages/ProjectsSection"));
 const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
 const ReviewsPage = lazy(() => import("./pages/ReviewsPage"));
+
+// Auth & Member Pages
+const LoginPage = lazy(() => import("./pages/LoginPage").then(m => ({ default: m.LoginPage })));
+const SignupPage = lazy(() => import("./pages/SignupPage").then(m => ({ default: m.SignupPage })));
+const UserDashboard = lazy(() => import("./pages/UserDashBoardPage"));
+const ProtectedPage = lazy(() => import("./pages/ProtectedPage"));
+
+
 
 function RouteFallback() {
   return (
@@ -26,6 +34,7 @@ function withSuspense(element) {
 }
 
 const router = createBrowserRouter([
+  // Main Site Layout
   {
     path: "/",
     element: <MasterLayout />,
@@ -72,8 +81,34 @@ const router = createBrowserRouter([
         path: "/reviews",
         element: withSuspense(<ReviewsPage />),
       },
+      // Auth routes inside Master Layout
+      {
+        path: "/login",
+        element: withSuspense(<LoginPage />),
+      },
+      {
+        path: "/signup",
+        element: withSuspense(<SignupPage />),
+      },
+      // Protected User Dashboard Route
+      {
+        path: "/dashboard",
+        element: <Suspense fallback={<RouteFallback />}><ProtectedPage /></Suspense>,
+        children: [
+          {
+            index: true,
+            element: withSuspense(<UserDashboard />),
+          }
+        ]
+      }
     ],
   },
+
+  // Catch All 404 Redirect to home
+  {
+    path: "*",
+    element: <Navigate to="/" replace />,
+  }
 ]);
 
 export default function RouteList() {

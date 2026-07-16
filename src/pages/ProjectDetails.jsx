@@ -315,7 +315,7 @@ export default function ProjectDetails() {
 
     try {
       const rawProjectId = project?._id ? String(project._id) : "";
-      const isValidProjectId = /^[a-f0-9]{24}$/i.test(rawProjectId);
+      const isValidProjectId = /^[a-f0-9]{24}$/i.test(rawProjectId) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawProjectId);
 
       const inquiryPayload = {
         type: "project",

@@ -22,52 +22,52 @@ const DEFAULT_DESCRIPTION =
 
 const routeSeoMap = {
   "/": {
-    title: "Property Dealer In Surat For Residential, Commercial And Investment Opportunities",
+    title: "Property Dealer & Real Estate Agency in Surat | Residential & Commercial Properties",
     description:
-      "Explore trusted residential plots, commercial spaces, premium projects, and local real estate guidance in Surat with Shree Jalaram Estate Agency.",
+      "Shree Jalaram Estate Agency is the leading property dealer in Surat. Explore premium residential plots, commercial shops, apartments, bungalows & RERA-approved investment options in Adajan, Jahangirabad, and prime areas of Surat.",
     pageType: "website",
     priority: "1.0",
   },
   "/projects": {
-    title: "Real Estate Projects In Surat",
+    title: "New & Upcoming Real Estate Projects in Surat | Shree Jalaram",
     description:
-      "Browse ongoing and completed real estate projects in Surat with location details, amenities, brochure access, and expert support.",
+      "Discover premium ongoing and completed real estate projects in Surat. Browse RERA-verified residential communities, plotted developments, bungalow designs, and commercial business hubs with site layouts and amenities.",
     pageType: "collection",
   },
   "/aboutus": {
-    title: "About Shree Jalaram Estate Agency",
+    title: "About Shree Jalaram Estate Agency | Top Property Advisors in Surat",
     description:
-      "Learn about Shree Jalaram Estate Agency, our experience in Surat real estate, project advisory, and client-first service approach.",
+      "Since 2007, Shree Jalaram Estate Agency has been a trusted property advisor in Surat. Learn about our 14+ years of expertise in industrial, residential, and commercial land consulting.",
     pageType: "about",
   },
   "/contactus": {
-    title: "Contact Shree Jalaram Estate Agency",
+    title: "Contact Shree Jalaram Estate Agency | Property Consultation Surat",
     description:
-      "Call, email, or visit Shree Jalaram Estate Agency in Surat for property inquiries, site visits, project details, and investment guidance.",
+      "Get in touch with Shree Jalaram Estate Agency for site visits, property bookings, and expert advisory in Surat. Visit our office in Adajan or call +91-98980-82218.",
     pageType: "contact",
   },
   "/search": {
-    title: "Search Properties In Surat",
+    title: "Properties for Sale & Rent in Surat | Advanced Search Finder",
     description:
-      "Search properties for buy and rent in Surat using filters for property type, category, BHK, bathrooms, and location.",
+      "Use our real estate search tool to find verified residential plots, apartments, offices, and retail shops for buy or rent in Surat's most popular neighborhoods.",
     pageType: "search",
   },
   "/residential": {
-    title: "Residential Properties In Surat",
+    title: "Residential Properties, Apartments & Plots for Sale in Surat",
     description:
-      "Discover residential properties in Surat including apartments, bungalows, plots, and farmhouses with trusted advisory support.",
+      "Browse top-rated residential properties in Surat including affordable flats, premium luxury bungalows, and open residential NA-approved plots in Jahangirabad, Adajan, and Ugat Canal Road.",
     pageType: "collection",
   },
   "/commercial": {
-    title: "Commercial Properties In Surat",
+    title: "Commercial Shops, Offices & Showrooms for Sale & Rent in Surat",
     description:
-      "Explore commercial properties in Surat including shops, offices, showrooms, and commercial plots for business and investment needs.",
+      "Explore prime commercial real estate in Surat. Buy or lease high-visibility retail shops, modern corporate offices, and business showrooms in premium complexes.",
     pageType: "collection",
   },
   "/reviews": {
-    title: "Client Reviews For Shree Jalaram Estate Agency",
+    title: "Client Reviews & Testimonials | Shree Jalaram Estate Agency",
     description:
-      "Read reviews from property buyers and investors who worked with Shree Jalaram Estate Agency in Surat.",
+      "Read verified customer reviews and investment testimonials from property buyers, landowners, and home purchasers who worked with Shree Jalaram Estate Agency in Surat.",
     pageType: "collection",
   },
 };
