@@ -5,6 +5,7 @@ import { FiHome, FiMapPin } from "react-icons/fi";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import DOMPurify from "dompurify";
+import { extractPropertyId } from "@/utils/seo";
 
 export default function PropertyDetailsPage() {
   const [loading, setLoading] = useState(true);
@@ -16,13 +17,14 @@ export default function PropertyDetailsPage() {
   const { propertyId } = useParams();
 
   const fetchProperty = async () => {
-    if (!propertyId) {
+    const cleanId = extractPropertyId(propertyId);
+    if (!cleanId) {
       toast.error("Property id is missing");
       return false;
     }
 
     try {
-      const response = await propertyService.getPropertyById(propertyId);
+      const response = await propertyService.getPropertyById(cleanId);
 
       setProperty(response);
     } catch (error) {

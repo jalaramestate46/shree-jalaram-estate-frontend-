@@ -56,7 +56,8 @@ export function buildPropertyPath(property = {}) {
 }
 
 export function extractPropertyId(value = "") {
-  const match = String(value).match(/^([a-f0-9]{24})(?:-|$)/i);
+  // Support both 36-character UUID and 24-character MongoDB ObjectID
+  const match = String(value).match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})(?:-|$)/i);
   return match ? match[1] : "";
 }
 
