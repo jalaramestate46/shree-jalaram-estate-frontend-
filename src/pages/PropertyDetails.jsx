@@ -255,18 +255,38 @@ export default function PropertyDetailsPage() {
                   <h3 className="text-xl font-semibold text-gray-800 mb-4">
                     Location
                   </h3>
-                  <p className="text-gray-500">
-                    Map of {property?.address}, {property?.location}
-                  </p>
-                  <div className="space-y-2">
-                    <p className="text-gray-600">
-                      <span className="font-medium">Address:</span>{" "}
-                      {property?.address}
-                    </p>
-                    <p className="text-gray-600">
-                      <span className="font-medium">Location:</span>{" "}
-                      {property?.location}
-                    </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    {/* Left Column: Details */}
+                    <div className="space-y-4">
+                      <p className="text-gray-500 text-sm">
+                        Map of {property?.address}, {property?.location}
+                      </p>
+                      <div className="space-y-2.5">
+                        <p className="text-gray-700">
+                          <span className="font-bold text-gray-900">Address:</span>{" "}
+                          {property?.address}
+                        </p>
+                        <p className="text-gray-700">
+                          <span className="font-bold text-gray-900">Location:</span>{" "}
+                          {property?.location}
+                        </p>
+                      </div>
+                    </div>
+                    {/* Right Column: Google Map Embed */}
+                    <div className="w-full h-[220px] rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-gray-50">
+                      <iframe
+                        title="Property Real Location Map"
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        loading="lazy"
+                        allowFullScreen
+                        referrerPolicy="no-referrer-when-downgrade"
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                          (property?.address || "") + ", " + (property?.location || "") + ", Surat"
+                        )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
