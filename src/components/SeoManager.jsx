@@ -10,9 +10,9 @@ import {
   toAbsoluteUrl,
   truncateMeta,
 } from "@/utils/seo";
+import { API_BASE_URL } from "@/utils/api";
 
 const SITE_URL = getSiteUrl();
-const API_BASE_URL = import.meta.env.VITE_BACKEND_API || "/api";
 const ORGANIZATION_NAME = "Shree Jalaram Estate Agency";
 const DEFAULT_IMAGE = "/Logo.png";
 const CONTACT_PHONE = "+91-98980-82218";

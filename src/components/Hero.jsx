@@ -12,6 +12,10 @@ export default function HeroSection({ homeStory }) {
   const primaryPath = homeStory?.primaryPath || "/search";
   const secondaryLabel = homeStory?.secondaryLabel || "Talk to our team";
   const secondaryPath = homeStory?.secondaryPath || "/contactus";
+  const heroImage =
+    typeof homeStory?.image === "string" && homeStory.image.trim()
+      ? homeStory.image
+      : "/house.png";
   const titleWords = heroTitle.trim().split(/\s+/);
   const titleLead = titleWords.length > 2 ? titleWords.slice(0, -2).join(" ") : heroTitle;
   const titleAccent = titleWords.length > 2 ? titleWords.slice(-2).join(" ") : "";
@@ -72,8 +76,8 @@ export default function HeroSection({ homeStory }) {
           <div className="relative overflow-hidden rounded-[1.6rem] border border-white/15 bg-[#1a292b] p-2 shadow-[0_30px_90px_rgba(0,0,0,0.35)] sm:rounded-[2rem] sm:p-3">
             <div className="relative overflow-hidden rounded-[1.2rem] sm:rounded-[1.5rem]">
               <img
-                src="/projects/parivaar-bungalows.jpeg"
-                alt="Landscaped entrance to Parivaar Bungalows in Surat"
+                src={heroImage}
+                alt="Featured Shree Jalaram property in Surat"
                 fetchPriority="high"
                 className="h-[320px] w-full object-cover sm:h-[430px] lg:h-[470px]"
               />
@@ -90,11 +94,11 @@ export default function HeroSection({ homeStory }) {
                     A considered place to call home
                   </p>
                   <h2 className="mt-2 font-serif text-2xl text-white sm:text-3xl">
-                    Parivaar Bungalows
+                    Find your place in Surat
                   </h2>
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-white/75 sm:text-sm">
                     <FiMapPin className="h-3.5 w-3.5" />
-                    Ugat Canal Road, Surat
+                    Thoughtfully selected properties
                   </p>
                 </div>
                 <Link

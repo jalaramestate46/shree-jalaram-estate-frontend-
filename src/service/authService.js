@@ -1,12 +1,13 @@
 import { getRefreshToken, resetUser, setAccessToken, setRefreshToken } from "@/redux/slices/authSlice";
 import { store } from "@/redux/store";
+import { API_BASE_URL } from "@/utils/api";
 import axios from "axios";
 
 class AuthService {
 
   constructor() {
     this.client = axios.create({
-      baseURL: import.meta.env.VITE_BACKEND_API || "/api",
+      baseURL: API_BASE_URL,
       withCredentials: true,
       timeout: 60 * 1000,
     });

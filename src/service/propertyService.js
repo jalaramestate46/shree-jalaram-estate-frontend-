@@ -1,5 +1,6 @@
 import axios from "axios";
 import { authService } from "./authService";
+import { API_BASE_URL } from "@/utils/api";
 import { store } from "@/redux/store";
 import { resetUser } from "../redux/slices/authSlice";
 
@@ -7,7 +8,7 @@ class PropertyService {
 
     constructor() {
         this.client = axios.create({
-            baseURL: import.meta.env.VITE_BACKEND_API || "/api",
+            baseURL: API_BASE_URL,
             withCredentials: true,
             timeout: 60 * 1000,
         });

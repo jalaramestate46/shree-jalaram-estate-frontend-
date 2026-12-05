@@ -1,9 +1,13 @@
 import axios from "axios";
 
-export const API_BASE_URL = import.meta.env.VITE_BACKEND_API || "http://localhost:3000/api";
+const DEFAULT_BACKEND_API = import.meta.env.PROD
+  ? "https://backend-jalaram.vercel.app/api"
+  : "/api";
+
+export const API_BASE_URL = import.meta.env.VITE_BACKEND_API || DEFAULT_BACKEND_API;
 
 export const BACKEND_API = axios.create({
-  baseURL: import.meta.env.VITE_BACKEND_API || "http://localhost:3000/api",
+  baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 60 * 1000,
 });
