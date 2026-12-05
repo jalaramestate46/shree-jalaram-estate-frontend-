@@ -59,7 +59,7 @@ const HomePage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#f7f6f1]">
       <HeroSection homeStory={homeStory} />
       <section className="py-10 sm:py-12 lg:py-14">
         <AboutStorySection story={aboutStory} isLoading={aboutLoading} />

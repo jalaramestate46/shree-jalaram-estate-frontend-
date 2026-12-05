@@ -71,7 +71,7 @@ export default function Header() {
         },
       },
       error: {
-        render({ data }) {
+        render() {
           dispatch(resetUser());
 
           return "An error occurred while logout!";
@@ -85,10 +85,10 @@ export default function Header() {
     <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-4 sm:pt-4">
       <div
         className={clsx(
-          "mx-auto flex w-full max-w-7xl items-center justify-between border px-4 py-3 shadow-lg shadow-slate-900/8 backdrop-blur-xl transition-all duration-300 md:hidden",
+          "mx-auto flex w-full max-w-7xl items-center justify-between border px-4 py-3 shadow-lg shadow-[#243020]/8 backdrop-blur-xl transition-all duration-300 md:hidden",
           isScrolled
-            ? "rounded-2xl border-white/70 bg-white/95"
-            : "rounded-2xl border-white/50 bg-white/85"
+            ? "rounded-2xl border-[#e6e8df] bg-white/95"
+            : "rounded-2xl border-[#e8e9e2] bg-white/90"
         )}
       >
         <Link to="/" className="flex items-center gap-2" onClick={() => setMenuOpen(false)}>
@@ -101,7 +101,7 @@ export default function Header() {
 
         <button
           onClick={() => setMenuOpen(!menuOpen)}
-          className="rounded-xl border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-100"
+          className="rounded-xl border border-[#e5e7df] p-2 text-[#354632] transition hover:bg-[#f4f5ef]"
           aria-label="Toggle navigation menu"
         >
           {menuOpen ? (
@@ -114,10 +114,10 @@ export default function Header() {
 
       <div
         className={clsx(
-          "mx-auto hidden w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center border px-7 py-4 shadow-xl shadow-slate-900/8 backdrop-blur-xl transition-all duration-300 md:grid lg:px-10",
+          "mx-auto hidden w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center border px-7 py-3.5 shadow-xl shadow-[#243020]/8 backdrop-blur-xl transition-all duration-300 md:grid lg:px-10",
           isScrolled
-            ? "rounded-[28px] border-white/70 bg-white/95"
-            : "rounded-[28px] border-white/50 bg-white/85"
+            ? "rounded-2xl border-[#e6e8df] bg-white/95"
+            : "rounded-2xl border-[#e8e9e2] bg-white/90"
         )}
       >
         <nav className="flex items-center gap-8">
@@ -126,9 +126,9 @@ export default function Header() {
               key={i}
               to={menu.url}
               className={clsx(
-                "relative pb-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-800 transition hover:text-primary",
+                "relative pb-2 text-[13px] font-medium text-[#555d50] transition hover:text-[#354632]",
                 activeMenu === menu.url
-                  ? "text-slate-950 after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-7 after:rounded-full after:bg-primary"
+                  ? "text-[#354632] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-6 after:rounded-full after:bg-[#718352]"
                   : ""
               )}
             >
@@ -141,7 +141,7 @@ export default function Header() {
           <img
             src="/Logo.png"
             alt="Shree Jalaram E-State"
-            className="h-14 w-auto object-contain"
+            className="h-12 w-auto object-contain"
           />
         </Link>
 
@@ -151,9 +151,9 @@ export default function Header() {
               key={i}
               to={menu.url}
               className={clsx(
-                "relative pb-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-800 transition hover:text-primary",
+                "relative pb-2 text-[13px] font-medium text-[#555d50] transition hover:text-[#354632]",
                 activeMenu === menu.url
-                  ? "text-slate-950 after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-7 after:rounded-full after:bg-primary"
+                  ? "text-[#354632] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-6 after:rounded-full after:bg-[#718352]"
                   : ""
               )}
             >
@@ -164,7 +164,7 @@ export default function Header() {
           {!loggedIn ? (
             <Link
               to="/search"
-              className="rounded-full border border-primary bg-primary px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-primary/25 transition hover:bg-secondary hover:border-secondary"
+              className="rounded-full border border-[#354632] bg-[#354632] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#263624] hover:bg-[#263624]"
             >
               Start Search
             </Link>
@@ -183,7 +183,7 @@ export default function Header() {
       {/* Mobile Sidebar Menu */}
       <div
         className={clsx(
-          "fixed left-0 top-0 z-50 h-full w-72 transform bg-white shadow-xl transition-transform duration-300 ease-in-out",
+          "fixed left-0 top-0 z-50 h-full w-72 transform bg-[#fbfbf8] shadow-xl transition-transform duration-300 ease-in-out",
           menuOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -196,7 +196,7 @@ export default function Header() {
             <img src="/Logo.png" alt="Logo" className="w-10 h-auto" />
             <div>
               <h2 className="text-base font-bold text-slate-900">Shree Jalaram</h2>
-              <p className="text-xs uppercase tracking-[0.2em] text-primary">E-State</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#718352]">E-State</p>
             </div>
           </Link>
 
@@ -205,10 +205,10 @@ export default function Header() {
               key={i}
               to={menu.url}
               className={clsx(
-                "rounded-xl px-3 py-3 text-sm font-semibold uppercase tracking-[0.14em] transition",
+                "rounded-xl px-3 py-3 text-sm font-medium transition",
                 activeMenu === menu.url
-                  ? "bg-lime-50 text-primary"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-primary"
+                  ? "bg-[#edf0e7] text-[#354632]"
+                  : "text-slate-700 hover:bg-[#f2f3ed] hover:text-[#354632]"
               )}
               onClick={() => setMenuOpen(false)}
             >
@@ -219,7 +219,7 @@ export default function Header() {
           {!loggedIn ? (
             <Link
               to="/search"
-              className="mt-4 rounded-xl bg-slate-950 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-slate-800"
+              className="mt-4 rounded-xl bg-[#354632] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#263624]"
               onClick={() => setMenuOpen(false)}
             >
               Start Property Search

@@ -58,7 +58,7 @@ export default function Footer() {
   const safeMailHref = `mailto:${String(contactInfo.email || "")}`;
 
   return (
-    <footer className="bg-gray-800 py-14 text-white">
+    <footer className="bg-[#263624] py-12 text-white">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.3fr_0.8fr_1fr] lg:gap-12">
           <div>
@@ -68,12 +68,12 @@ export default function Footer() {
                 alt="Logo"
                 className="h-auto w-14 object-contain sm:w-16"
               />
-              <h3 className="text-2xl font-bold text-white/95">
+              <h3 className="text-xl font-semibold text-white/95">
                 Shree Jalaram Estate Agency
               </h3>
             </Link>
 
-            <p className="mt-4 max-w-xl text-xl leading-relaxed text-gray-300">
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/65">
               Your trusted partner for premium properties, verified plots, and
               investment-ready opportunities in Surat.
             </p>
@@ -84,7 +84,7 @@ export default function Footer() {
                 aria-label="Facebook"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-blue-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
               >
                 <FaFacebook className="h-5 w-5" />
               </a>
@@ -93,7 +93,7 @@ export default function Footer() {
                 aria-label="Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-pink-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
               >
                 <FaInstagram className="h-5 w-5" />
               </a>
@@ -102,7 +102,7 @@ export default function Footer() {
                 aria-label="WhatsApp"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-green-500"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
               >
                 <FaWhatsapp className="h-5 w-5" />
               </a>
@@ -111,7 +111,7 @@ export default function Footer() {
                 aria-label="YouTube"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 text-white transition hover:bg-red-600"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
               >
                 <FaYoutube className="h-5 w-5" />
               </a>
@@ -119,35 +119,35 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="mb-4 text-3xl font-semibold text-white/95">Quick Links</h5>
-            <ul className="space-y-3 text-xl">
+            <h5 className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Quick Links</h5>
+            <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/" className="text-gray-300 transition hover:text-white">
+                <Link to="/" className="text-white/70 transition hover:text-white">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/aboutus" className="text-gray-300 transition hover:text-white">
+                <Link to="/aboutus" className="text-white/70 transition hover:text-white">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/projects" className="text-gray-300 transition hover:text-white">
+                <Link to="/projects" className="text-white/70 transition hover:text-white">
                   Projects
                 </Link>
               </li>
               <li>
-                <Link to="/reviews" className="text-gray-300 transition hover:text-white">
+                <Link to="/reviews" className="text-white/70 transition hover:text-white">
                   Reviews
                 </Link>
               </li>
               <li>
-                <Link to="/residential" className="text-gray-300 transition hover:text-white">
+                <Link to="/residential" className="text-white/70 transition hover:text-white">
                   Properties
                 </Link>
               </li>
               <li>
-                <Link to="/contactus" className="text-gray-300 transition hover:text-white">
+                <Link to="/contactus" className="text-white/70 transition hover:text-white">
                   Contact
                 </Link>
               </li>
@@ -155,8 +155,8 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="mb-4 text-3xl font-semibold text-white/95">Contact Us</h5>
-            <address className="space-y-3 text-xl not-italic text-gray-300">
+            <h5 className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Contact Us</h5>
+            <address className="space-y-3 text-sm leading-6 not-italic text-white/70">
               <p className="flex items-start gap-2">
                 <FiMapPin className="mt-1 h-5 w-5 text-gray-200" />
                 {contactInfo.address}
@@ -176,12 +176,12 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-gray-700 pt-6 text-gray-300 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-lg">
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-white/55 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs sm:text-sm">
             &copy; {new Date().getFullYear()} Shree Jalaram Estate Agency. All
             rights reserved.
           </p>
-          <div className="flex items-center gap-5 text-lg">
+          <div className="flex items-center gap-5 text-xs sm:text-sm">
             <a href="#" className="transition hover:text-white">
               Privacy Policy
             </a>

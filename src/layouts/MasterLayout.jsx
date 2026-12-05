@@ -3,6 +3,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useEffect } from "react";
 import WhatsAppFloat from "../components/WhatsAppFloat";
+import BackToTop from "../components/BackToTop";
 import SeoManager from "../components/SeoManager";
 
 export default function MasterLayout() {
@@ -28,6 +29,7 @@ export default function MasterLayout() {
                 <Outlet />
             </div>
             <WhatsAppFloat className={isAboutPage ? "bottom-6" : ""} />
+            <BackToTop />
             <Footer />
         </div>
     )

@@ -12,8 +12,8 @@ export const aboutStoryContent = {
   ],
   ctaLabel: "Know More About Us",
   ctaPath: "/aboutus",
-  heroImage: "/house.png",
-  heroImageAlt: "Shree Jalaram Estate workspace",
+  heroImage: "/projects/parivaar-bungalows.jpeg",
+  heroImageAlt: "Entrance to a Shree Jalaram residential development in Surat",
   insetImage: "/Logo.png",
   insetImageAlt: "Shree Jalaram Estate Agency",
 };
