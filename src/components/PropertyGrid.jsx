@@ -5,12 +5,12 @@ const PropertyGrid = ({ filteredProperties, favorites, toggleFavorite }) => {
 
   if (safeProperties.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center sm:p-14">
-        <h3 className="text-xl font-semibold text-gray-700 mb-2">
+      <div className="rounded-3xl border border-dashed border-[#cfd6c3] bg-white p-10 text-center sm:p-14">
+        <h3 className="mb-2 font-serif text-2xl font-semibold text-[#263624]">
           No properties found
         </h3>
-        <p className="text-gray-600">
-          Try adjusting your filters to see more results.
+        <p className="text-sm text-[#5b6557]">
+          Try adjusting your filters or browse our featured developments.
         </p>
       </div>
     );

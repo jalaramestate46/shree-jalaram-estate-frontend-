@@ -55,24 +55,29 @@ const FilterSection = ({
   };
 
   return (
-    <aside className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-28">
-      <h3 className="text-3xl font-bold text-slate-800">Filters</h3>
-      <p className="mt-2 text-sm text-slate-500">Narrow down listings with area and type.</p>
+    <aside className="w-full rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-sm lg:sticky lg:top-24">
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#718352]">
+        Refine Search
+      </p>
+      <h3 className="mt-1 font-serif text-2xl font-semibold text-[#263624]">Filters</h3>
+      <p className="mt-1.5 text-sm text-[#5b6557]">
+        Narrow down listings by area and property type.
+      </p>
 
       <div className="mt-4 flex items-center gap-2 text-xs">
-        <span className="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-700">
+        <span className="rounded-full bg-[#eef2e6] px-3 py-1 font-semibold text-[#354632]">
           {resultCount} matching
         </span>
-        <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-600">
+        <span className="rounded-full bg-[#f4f5ef] px-3 py-1 font-semibold text-[#5b6557]">
           {totalCount} total
         </span>
       </div>
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-6 space-y-5">
         <div>
           <label
             htmlFor="area-filter"
-            className="mb-2 block text-lg font-semibold text-slate-800"
+            className="mb-2 block text-sm font-semibold text-[#263624]"
           >
             Select Area
           </label>
@@ -80,7 +85,7 @@ const FilterSection = ({
             id="area-filter"
             value={selectedArea}
             onChange={(e) => handleAreaChange(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg text-slate-700 outline-none transition focus:border-blue-500"
+            className="w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] outline-none transition focus:border-[#718352]"
           >
             <option value="all">All Areas</option>
             <option value="residential">Residential</option>
@@ -91,7 +96,7 @@ const FilterSection = ({
         <div>
           <label
             htmlFor="type-filter"
-            className="mb-2 block text-lg font-semibold text-slate-800"
+            className="mb-2 block text-sm font-semibold text-[#263624]"
           >
             Property Type
           </label>
@@ -99,7 +104,7 @@ const FilterSection = ({
             id="type-filter"
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg text-slate-700 outline-none transition focus:border-blue-500"
+            className="w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] outline-none transition focus:border-[#718352]"
           >
             <option value="all">All Types</option>
             {typeOptions.map((type) => (
@@ -113,7 +118,7 @@ const FilterSection = ({
         <button
           type="button"
           onClick={applyFilters}
-          className="w-full rounded-xl bg-blue-600 py-3 text-lg font-semibold text-white transition hover:bg-blue-700"
+          className="w-full rounded-xl bg-[#354632] py-3 text-sm font-semibold text-white transition hover:bg-[#263624]"
         >
           Apply Filters
         </button>
@@ -121,7 +126,7 @@ const FilterSection = ({
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full rounded-xl bg-slate-600 py-3 text-lg font-semibold text-white transition hover:bg-slate-700"
+          className="w-full rounded-xl border border-[#dce0d5] bg-white py-3 text-sm font-semibold text-[#4b5648] transition hover:bg-[#f7f8f4]"
         >
           Reset
         </button>

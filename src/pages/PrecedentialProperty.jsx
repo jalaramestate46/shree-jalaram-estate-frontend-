@@ -1,65 +1,123 @@
-import React, { useEffect, useState } from 'react'
-import Alert from '@/components/Alert';
-import PropertyGrid from '@/components/PropertyGrid';
-import { propertyService } from '@/service/propertyService';
-import { useLocation } from 'react-router-dom'
-import { toast } from 'react-toastify';
+import React, { useEffect, useState } from "react";
+import { FiArrowRight, FiBriefcase, FiHome } from "react-icons/fi";
+import { Link, useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
+import Alert from "@/components/Alert";
+import PropertyGrid from "@/components/PropertyGrid";
+import { propertyService } from "@/service/propertyService";
 
 export default function PrecedentialProperty() {
+  const location = useLocation();
+  const isResidential = location.pathname === "/residential";
 
-    const location = useLocation();
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [properties, setProperties] = useState([]);
 
-    const [loading, setLoading] = useState(true);
-    const [errorMessage, setErrorMessage] = useState("");
-    const [properties, setProperties] = useState([])
+  useEffect(() => {
+    let mounted = true;
 
     const fetchProperties = async () => {
-        try {
-            const propertyType = location.pathname === "/residential" ? "Residential" : "Commercial";
-            const response = await propertyService.search({ propertyType })
-            setProperties(response.data);
-        } catch (error) {
-            setErrorMessage("Something went wrong");
-            toast.error("Something went wrong");
-        } finally {
-            setLoading(false);
+      setLoading(true);
+      setErrorMessage("");
+      try {
+        const propertyType = isResidential ? "Residential" : "Commercial";
+        const response = await propertyService.search({ propertyType });
+        if (mounted) {
+          setProperties(Array.isArray(response?.data) ? response.data : []);
         }
-    }
+      } catch {
+        if (mounted) {
+          setErrorMessage("Unable to load properties right now.");
+          toast.error("Something went wrong");
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
 
+    fetchProperties();
 
-    useEffect(() => {
+    return () => {
+      mounted = false;
+    };
+  }, [isResidential]);
 
-        fetchProperties();
+  return (
+    <div className="min-h-screen bg-[#f7f6f1] pb-20">
+      <section className="relative isolate overflow-hidden bg-[#1e2c1d] py-14 text-white sm:py-20">
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10"
+        />
+        <div className="page-container relative z-10">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
+                {isResidential ? <FiHome className="h-3.5 w-3.5" /> : <FiBriefcase className="h-3.5 w-3.5" />}
+                {isResidential ? "Residential Portfolio" : "Commercial Portfolio"} · Surat
+              </span>
+              <h1 className="mt-5 font-serif text-4xl font-semibold leading-tight text-white sm:text-5xl">
+                {isResidential ? "Residential" : "Commercial"}{" "}
+                <span className="italic font-medium text-[#c7d99a]">Properties</span>
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">
+                Browse verified{" "}
+                {isResidential
+                  ? "homes, NA plots, apartments, and bungalows"
+                  : "shops, corporate offices, showrooms, and commercial plots"}{" "}
+                with trusted local guidance.
+              </p>
+            </div>
 
-    }, []);
-
-
-    return (
-        <div className="w-full min-h-screen">
-
-            <section className="bg-blue-700 text-white py-12">
-                <div className="container mx-auto px-4">
-                    <div className="max-w-4xl mx-auto">
-                        <h1 className="text-3xl font-bold mb-3">
-                            Explore {location.pathname === "/residential" ? "Residential" : "Commercial"} Properties In Surat
-                        </h1>
-                        <p className="text-blue-100">
-                            Browse verified {location.pathname === "/residential" ? "homes, plots, apartments, and bungalows" : "shops, offices, showrooms, and commercial plots"} with trusted local guidance.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            {errorMessage && <Alert message={errorMessage} />}
-
-            {loading ? <PropertyGrid
-                filteredProperties={Array.from(new Array(10))}
-            /> :
-                <div className="container p-4">
-                    <PropertyGrid
-                        filteredProperties={properties}
-                    />
-                </div>}
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                to="/residential"
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                  isResidential
+                    ? "bg-[#a6c85c] text-[#182419]"
+                    : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                Residential
+              </Link>
+              <Link
+                to="/commercial"
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                  !isResidential
+                    ? "bg-[#a6c85c] text-[#182419]"
+                    : "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                Commercial
+              </Link>
+              <Link
+                to="/search"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                All Filters
+                <FiArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
         </div>
-    )
+      </section>
+
+      <div className="page-container pt-10">
+        {errorMessage && (
+          <div className="mb-6">
+            <Alert message={errorMessage} />
+          </div>
+        )}
+
+        {loading ? (
+          <PropertyGrid filteredProperties={Array.from(new Array(6))} />
+        ) : (
+          <PropertyGrid filteredProperties={properties} />
+        )}
+      </div>
+    </div>
+  );
 }

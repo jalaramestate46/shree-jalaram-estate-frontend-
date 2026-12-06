@@ -4,44 +4,44 @@ export const testimonialsContent = [
     name: "Ashokbhai Asalaliya",
     phone: "9979451573",
     rating: 5,
-    image: "https://via.placeholder.com/120/1f2937/ffffff?text=Ashokbhai",
+    image: "https://ui-avatars.com/api/?name=Ashokbhai+Asalaliya&background=263624&color=fff&size=128",
     testimonial:
-      "I had a fantastic experience working with PRAMUKH ABC. As a first-time homebuyer, I was nervous about the process, but Jaysukhbhai Kanani made everything clear and straightforward. They were incredibly responsive, often answering my late-night texts within minutes. Their Pramukh ABC Bungalow Amroli helped us find a hidden gem we would have missed otherwise. Highly recommended!",
+      "As a first-time homebuyer in Surat, I was nervous about paperwork and legal clarity. Shree Jalaram Estate Agency made every step straightforward and helped us find the ideal family home.",
   },
   {
     id: 2,
     name: "Kalpesh Sheliya",
     phone: "9427670408",
     rating: 5,
-    image: "https://via.placeholder.com/120/1f2937/ffffff?text=Kalpesh",
+    image: "https://ui-avatars.com/api/?name=Kalpesh+Sheliya&background=354632&color=fff&size=128",
     testimonial:
-      "I had an amazing experience with the team at Pramukh ABC. Their nature is incredibly cooperative, and they truly are wonderful human beings. From the moment we walked in, they treated us like their own family rather than just clients. It's rare to find such a supportive kind team. Highly recommended for anyone looking for their dream property!",
+      "I had an amazing experience with the team at Shree Jalaram Estate Agency. They treated us like family and supported us patiently across every stage of the purchase.",
   },
   {
     id: 3,
-    name: "Mansukhb Pansuriy",
+    name: "Mansukhbhai Pansuriya",
     phone: "9879825784",
     rating: 5,
-    image: "https://via.placeholder.com/120/1f2937/ffffff?text=Mansukh",
+    image: "https://ui-avatars.com/api/?name=Mansukhbhai+Pansuriya&background=526640&color=fff&size=128",
     testimonial:
-      "I would like to extend my thanks and appreciation to the entire team at Pramukh ABC. Their outstanding service and exceptional professionalism impressed me throughout my plot/industrial property experience. From the very beginning, they demonstrated transparency and dedication in handling every aspect of the transaction.",
+      "Outstanding service and exceptional professionalism throughout my residential plot experience. From the very beginning, they demonstrated transparency and dedication.",
   },
   {
     id: 4,
     name: "Ritesh Patel",
     phone: "9898765432",
     rating: 5,
-    image: "https://via.placeholder.com/120/1f2937/ffffff?text=Ritesh",
+    image: "https://ui-avatars.com/api/?name=Ritesh+Patel&background=718352&color=fff&size=128",
     testimonial:
-      "Shree Jalaram Estate Agency helped me find the perfect investment property. The team was knowledgeable, patient, and genuinely interested in helping me make the right decision. They guided me through every step of the process and made sure I understood all the details. Excellent service!",
+      "Shree Jalaram Estate Agency helped me find the perfect investment property. The team was knowledgeable, patient, and genuinely interested in helping me make the right decision.",
   },
   {
     id: 5,
     name: "Priya Sharma",
     phone: "9876543210",
     rating: 5,
-    image: "https://via.placeholder.com/120/1f2937/ffffff?text=Priya",
+    image: "https://ui-avatars.com/api/?name=Priya+Sharma&background=1e2c1d&color=fff&size=128",
     testimonial:
-      "Working with Shree Jalaram was a breeze. The property selection was impressive, and the team's expertise in the Surat real estate market is unmatched. They helped me navigate the entire buying process smoothly. I highly recommend their services to anyone looking for a reliable real estate partner.",
+      "Working with Shree Jalaram was effortless. Their property selection and deep expertise in Surat's growth corridors are unmatched.",
   },
 ];

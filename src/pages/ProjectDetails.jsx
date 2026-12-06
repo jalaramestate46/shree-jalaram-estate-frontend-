@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import {
   FiArrowLeft,
+  FiCheckCircle,
+  FiChevronDown,
   FiChevronLeft,
   FiChevronRight,
   FiDownload,
@@ -18,11 +20,11 @@ import Service from "@/service/service";
 const api = new Service();
 
 const defaultInquirySettings = {
-  developedByLabel: "Developed by",
+  developedByLabel: "Presented by",
   developedByDefault: "Shree Jalaram Estate Agency",
-  cardTitle: "Please share your contact",
-  buttonLabel: "Get Offer",
-  note: "Limited time offers available",
+  cardTitle: "Request Project Details",
+  buttonLabel: "Get Offer & Pricing",
+  note: "Priority callback & site visit support",
 };
 
 export default function ProjectDetails() {
@@ -31,6 +33,7 @@ export default function ProjectDetails() {
   const [inquirySettings, setInquirySettings] = useState(defaultInquirySettings);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [leadForm, setLeadForm] = useState({
     name: "",
     mobile: "",
@@ -61,7 +64,7 @@ export default function ProjectDetails() {
       try {
         const response = await projectService.findProjectById(projectSlug);
         setProject(response?.data || null);
-      } catch (error) {
+      } catch {
         setProject(null);
         toast.error("Unable to fetch project details.");
       } finally {
@@ -107,9 +110,10 @@ export default function ProjectDetails() {
   }, []);
 
   const images = useMemo(() => {
-    const list = Array.isArray(project?.images) && project.images.length
-      ? project.images
-      : ["/house.png"];
+    const list =
+      Array.isArray(project?.images) && project.images.length
+        ? project.images
+        : ["/house.png"];
 
     return list;
   }, [project]);
@@ -124,7 +128,7 @@ export default function ProjectDetails() {
 
   const detailCards = [
     {
-      label: "Status",
+      label: "Project Status",
       value: project?.status
         ? project.status.charAt(0) + project.status.slice(1).toLowerCase()
         : "Available",
@@ -134,8 +138,8 @@ export default function ProjectDetails() {
       value: project?.location || "Surat",
     },
     {
-      label: "Project Type",
-      value: project?.projectType || "Premium Development",
+      label: "Development Type",
+      value: project?.projectType || "Residential & Plotted",
     },
   ];
 
@@ -145,12 +149,12 @@ export default function ProjectDetails() {
     }
 
     return [
-      "Attractive entrance",
-      "Well-planned internal roads",
-      "Street lights",
-      "Clear-title guidance",
-      "Growth-focused location",
-      "Professional advisory support",
+      "Architectural entrance gate",
+      "Wide well-planned internal roads",
+      "Modern street lighting",
+      "Clear-title & RERA documentation",
+      "High-growth neighborhood access",
+      "Dedicated advisory & site support",
     ];
   }, [project]);
 
@@ -173,7 +177,7 @@ export default function ProjectDetails() {
       {
         question: "Can I schedule a site visit?",
         answer:
-          "Yes. You can request a callback and our team will help coordinate the next steps.",
+          "Yes. You can request a callback and our team will help coordinate your personal site visit.",
       },
     ];
   }, [project]);
@@ -184,10 +188,10 @@ export default function ProjectDetails() {
     return {
       heading: project?.overview?.heading || `About ${project?.title || "This Project"}`,
       highlight:
-        project?.overview?.highlight
-        || `Premium opportunity in ${project?.location || "Surat"} with strong presentation and guided support.`,
-      projectArea: project?.overview?.projectArea || "Premium",
-      configurations: project?.overview?.configurations || "Custom inquiry",
+        project?.overview?.highlight ||
+        `Prime opportunity in ${project?.location || "Surat"} with verified documentation and guided support.`,
+      projectArea: project?.overview?.projectArea || "Prime",
+      configurations: project?.overview?.configurations || "On inquiry",
       reraStatus: project?.overview?.reraStatus || fallbackStatus,
     };
   }, [project]);
@@ -195,20 +199,26 @@ export default function ProjectDetails() {
   const virtualTour = useMemo(() => {
     return {
       url: project?.virtualTourUrl || "",
-      title: project?.virtualTourTitle || "Virtual tour can be added here",
+      title: project?.virtualTourTitle || "Project Walkthrough Available on Request",
       description:
-        project?.virtualTourDescription
-        || "When you have a walkthrough video or embedded media, we can connect it here in the same premium layout.",
+        project?.virtualTourDescription ||
+        "Contact our advisory desk to receive site walkthrough videos, floor layouts, and live tour scheduling.",
     };
   }, [project]);
 
   const contactCard = useMemo(() => {
     return {
       developedByLabel: inquirySettings.developedByLabel || defaultInquirySettings.developedByLabel,
-      developedBy: project?.developedBy || inquirySettings.developedByDefault || defaultInquirySettings.developedByDefault,
+      developedBy:
+        project?.developedBy ||
+        inquirySettings.developedByDefault ||
+        defaultInquirySettings.developedByDefault,
       title: project?.contactTitle || inquirySettings.cardTitle || defaultInquirySettings.cardTitle,
       note: project?.contactNote || inquirySettings.note || defaultInquirySettings.note,
-      buttonLabel: project?.contactButtonLabel || inquirySettings.buttonLabel || defaultInquirySettings.buttonLabel,
+      buttonLabel:
+        project?.contactButtonLabel ||
+        inquirySettings.buttonLabel ||
+        defaultInquirySettings.buttonLabel,
     };
   }, [project, inquirySettings]);
 
@@ -229,7 +239,11 @@ export default function ProjectDetails() {
       return "/vaikunth-homes-brochure.pdf";
     }
 
-    if (matchKey.includes("7 street") || matchKey.includes("7-street") || matchKey.includes("street bungalows")) {
+    if (
+      matchKey.includes("7 street") ||
+      matchKey.includes("7-street") ||
+      matchKey.includes("street bungalows")
+    ) {
       return "/7-street-bungalows-brochure.pdf";
     }
 
@@ -240,9 +254,7 @@ export default function ProjectDetails() {
     const address = project?.address || "";
     const locationName = project?.location || "";
     const projectTitle = project?.title || "";
-    const combined = [address, locationName, projectTitle, "Surat"]
-      .filter(Boolean)
-      .join(", ");
+    const combined = [address, locationName, projectTitle, "Surat"].filter(Boolean).join(", ");
 
     return encodeURIComponent(combined || "Surat, Gujarat");
   }, [project]);
@@ -284,7 +296,7 @@ export default function ProjectDetails() {
       anchor.click();
       document.body.removeChild(anchor);
       URL.revokeObjectURL(blobUrl);
-    } catch (error) {
+    } catch {
       toast.error("Unable to download brochure right now.");
     }
   };
@@ -315,7 +327,9 @@ export default function ProjectDetails() {
 
     try {
       const rawProjectId = project?._id ? String(project._id) : "";
-      const isValidProjectId = /^[a-f0-9]{24}$/i.test(rawProjectId) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawProjectId);
+      const isValidProjectId =
+        /^[a-f0-9]{24}$/i.test(rawProjectId) ||
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawProjectId);
 
       const inquiryPayload = {
         type: "project",
@@ -332,7 +346,7 @@ export default function ProjectDetails() {
         name: "",
         mobile: "",
       });
-    } catch (error) {
+    } catch {
       toast.error("Unable to submit your inquiry right now.");
     } finally {
       setSubmittingLead(false);
@@ -340,12 +354,12 @@ export default function ProjectDetails() {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#ffffff_100%)]">
-      <main className="page-container py-10 sm:py-12 lg:py-14">
+    <div className="min-h-screen bg-[#f7f6f1] pb-20">
+      <main className="page-container pt-8 sm:pt-12">
         <div className="mb-6">
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-950"
+            className="inline-flex items-center gap-2 rounded-full border border-[#dce0d5] bg-white px-4 py-2 text-sm font-semibold text-[#263624] transition hover:border-[#9aaa7d] hover:bg-[#f2f5eb]"
           >
             <FiArrowLeft className="h-4 w-4" />
             Back to Projects
@@ -355,18 +369,18 @@ export default function ProjectDetails() {
         {loading ? (
           <section className="space-y-6">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="space-y-4 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm">
-                <div className="h-10 w-40 animate-pulse rounded-full bg-slate-200" />
-                <div className="h-14 w-2/3 animate-pulse rounded bg-slate-200" />
-                <div className="h-8 w-full animate-pulse rounded bg-slate-100" />
+              <div className="space-y-4 rounded-[2rem] border border-[#e6e8df] bg-white p-8 shadow-sm">
+                <div className="h-9 w-40 animate-pulse rounded-full bg-[#eef0e8]" />
+                <div className="h-12 w-2/3 animate-pulse rounded bg-[#eef0e8]" />
+                <div className="h-7 w-full animate-pulse rounded bg-[#f4f5ef]" />
               </div>
-              <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm">
-                <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />
+              <div className="rounded-[2rem] border border-[#e6e8df] bg-white p-8 shadow-sm">
+                <div className="h-40 animate-pulse rounded-3xl bg-[#f4f5ef]" />
               </div>
             </div>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-              <div className="h-[420px] animate-pulse rounded-[2rem] bg-slate-200" />
-              <div className="h-[420px] animate-pulse rounded-[2rem] bg-slate-100" />
+              <div className="h-[420px] animate-pulse rounded-[2rem] bg-[#eef0e8]" />
+              <div className="h-[420px] animate-pulse rounded-[2rem] bg-[#f4f5ef]" />
             </div>
           </section>
         ) : !project ? (
@@ -374,70 +388,75 @@ export default function ProjectDetails() {
             variant="info"
             title="Project not found"
             message="We could not load this project right now. Please try again or explore other projects."
-            className="border border-blue-200 bg-blue-50 text-blue-900"
+            className="border border-[#dce4cd] bg-[#f4f7ee] text-[#263624]"
           />
         ) : (
           <section className="space-y-8">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] sm:p-8">
-                <div className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">
+              <div className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-8">
+                <div className="inline-flex rounded-full bg-[#eef2e6] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#405333]">
                   Home / Projects / {project?.title}
                 </div>
 
-                <h1 className="mt-5 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight text-[#263624] sm:text-5xl">
                   {project?.title}
                 </h1>
 
-                <p className="mt-4 flex items-start gap-2 text-lg leading-8 text-slate-600">
-                  <FiMapPin className="mt-1 h-5 w-5 shrink-0 text-primary" />
+                <p className="mt-4 flex items-start gap-2 text-base leading-7 text-[#5b6557] sm:text-lg">
+                  <FiMapPin className="mt-1 h-5 w-5 shrink-0 text-[#718352]" />
                   <span>
-                    {project?.address}, {project?.location}
+                    {[project?.address, project?.location].filter(Boolean).join(", ")}
                   </span>
                 </p>
 
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <span className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-slate-950">
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#354632] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#a6c85c]" />
                     {project?.status === "COMPLETED" ? "Completed Project" : "Ongoing Project"}
                   </span>
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700">
-                    Premium Project Showcase
+                  <span className="rounded-full border border-[#dce4cd] bg-[#f7f8f4] px-4 py-2 text-xs font-semibold text-[#405333]">
+                    Verified Development Showcase
                   </span>
                 </div>
               </div>
 
-              <aside className="rounded-[2rem] border border-blue-100 bg-[linear-gradient(180deg,#eef6ff_0%,#e8f1fb_100%)] p-6 shadow-[0_18px_45px_rgba(37,99,235,0.08)] sm:p-8">
-                <p className="text-3xl font-black text-blue-800">Contact Us For Details</p>
-                <p className="mt-3 text-base leading-7 text-blue-700/80">
-                  Get complete project information, current availability, and guided support from our team.
-                </p>
+              <aside className="flex flex-col justify-between rounded-[2rem] bg-[#1e2c1d] p-6 text-white shadow-[0_22px_55px_rgba(30,44,29,0.2)] sm:p-8">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c7d99a]">
+                    Project Brochure &amp; Advisory
+                  </p>
+                  <p className="mt-2 font-serif text-2xl font-semibold text-white sm:text-3xl">
+                    Contact Us For Details
+                  </p>
+                  <p className="mt-2.5 text-sm leading-6 text-white/75">
+                    Get floor layouts, current availability, and guided support from
+                    our Surat team.
+                  </p>
+                </div>
 
                 <div className="mt-6 space-y-3">
                   <button
                     type="button"
                     onClick={handleBrochureDownload}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a6c85c] px-5 py-3.5 text-sm font-semibold text-[#182419] transition hover:bg-[#b8d773]"
                   >
-                    <FiDownload className="h-5 w-5" />
+                    <FiDownload className="h-4 w-4" />
                     Download Brochure
                   </button>
                   <Link
                     to="/contactus"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-200 bg-white px-6 py-4 text-base font-semibold text-blue-700 transition hover:bg-blue-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-white/[0.12]"
                   >
-                    <FiPhoneCall className="h-5 w-5" />
+                    <FiPhoneCall className="h-4 w-4" />
                     Request A Call
                   </Link>
                 </div>
-
-                <p className="mt-4 text-sm font-medium text-blue-700/75">
-                  Our advisors can help with pricing, site details, and next steps.
-                </p>
               </aside>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-              <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
-                <div className="relative h-[260px] bg-slate-200 sm:h-[420px]">
+              <div className="overflow-hidden rounded-[2rem] border border-[#e6e8df] bg-white shadow-[0_18px_50px_rgba(38,54,36,0.06)]">
+                <div className="relative h-[260px] bg-[#eef0e8] sm:h-[420px]">
                   <img
                     src={images[currentImageIndex]}
                     alt={project?.title}
@@ -449,7 +468,7 @@ export default function ProjectDetails() {
                       <button
                         type="button"
                         onClick={prevImage}
-                        className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md transition hover:bg-white"
+                        className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#263624] shadow-md transition hover:bg-white"
                         aria-label="Previous image"
                       >
                         <FiChevronLeft className="h-5 w-5" />
@@ -457,7 +476,7 @@ export default function ProjectDetails() {
                       <button
                         type="button"
                         onClick={nextImage}
-                        className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md transition hover:bg-white"
+                        className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#263624] shadow-md transition hover:bg-white"
                         aria-label="Next image"
                       >
                         <FiChevronRight className="h-5 w-5" />
@@ -467,7 +486,7 @@ export default function ProjectDetails() {
                 </div>
 
                 {images.length > 1 ? (
-                  <div className="grid grid-cols-4 gap-3 border-t border-slate-100 p-4 sm:grid-cols-5">
+                  <div className="grid grid-cols-4 gap-3 border-t border-[#eceee5] p-4 sm:grid-cols-5">
                     {images.map((image, index) => (
                       <button
                         key={`${image}-${index}`}
@@ -475,8 +494,8 @@ export default function ProjectDetails() {
                         onClick={() => setCurrentImageIndex(index)}
                         className={`overflow-hidden rounded-2xl border transition ${
                           currentImageIndex === index
-                            ? "border-primary ring-2 ring-primary/30"
-                            : "border-slate-200"
+                            ? "border-[#354632] ring-2 ring-[#718352]/40"
+                            : "border-[#e6e8df]"
                         }`}
                       >
                         <img
@@ -490,8 +509,8 @@ export default function ProjectDetails() {
                 ) : null}
               </div>
 
-              <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.06)] sm:p-5">
-                <div className="h-full overflow-hidden rounded-[1.5rem] bg-slate-100">
+              <div className="overflow-hidden rounded-[2rem] border border-[#e6e8df] bg-white p-4 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-5">
+                <div className="h-full overflow-hidden rounded-[1.5rem] bg-[#eef0e8]">
                   <img
                     src={images[1] || images[0]}
                     alt={`${project?.title} secondary`}
@@ -505,19 +524,21 @@ export default function ProjectDetails() {
               {detailCards.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-[1.6rem] border border-slate-200 bg-white px-6 py-5 shadow-sm"
+                  className="rounded-2xl border border-[#e6e8df] bg-white px-6 py-5 shadow-sm"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#718352]">
                     {item.label}
                   </p>
-                  <p className="mt-3 text-2xl font-black text-slate-950">{item.value}</p>
+                  <p className="mt-2 font-serif text-2xl font-semibold text-[#263624]">
+                    {item.value}
+                  </p>
                 </div>
               ))}
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-              <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:p-8">
-                <div className="flex flex-wrap gap-3 border-b border-slate-200 pb-5">
+              <div className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.05)] sm:p-8">
+                <div className="flex flex-wrap gap-2.5 border-b border-[#eceee5] pb-5">
                   {[
                     { id: "overview", label: "Overview" },
                     { id: "amenities", label: "Amenities" },
@@ -529,10 +550,10 @@ export default function ProjectDetails() {
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                      className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                         activeTab === tab.id
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                          ? "bg-[#354632] text-white shadow-sm"
+                          : "border border-[#dce0d5] bg-white text-[#4b5648] hover:bg-[#f7f8f4]"
                       }`}
                     >
                       {tab.label}
@@ -543,51 +564,64 @@ export default function ProjectDetails() {
                 <div className="pt-6">
                   {activeTab === "overview" ? (
                     <div className="space-y-6">
-                      <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                        <h2 className="text-2xl font-black text-slate-950">
-                          {overview.heading}
-                        </h2>
-                        <div
-                          className="mt-4 space-y-4 text-base leading-8 text-slate-600"
-                          dangerouslySetInnerHTML={{
-                            __html: DOMPurify.sanitize(
-                              project?.description || "Project description is not available."
-                            ),
-                          }}
-                        />
+                      <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
+                        {overview.heading}
+                      </h2>
+                      <div
+                        className="space-y-4 text-base leading-8 text-[#4b5648]"
+                        dangerouslySetInnerHTML={{
+                          __html: DOMPurify.sanitize(
+                            project?.description || "Project description is not available."
+                          ),
+                        }}
+                      />
 
-                        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-base font-semibold text-amber-800">
-                          {overview.highlight}
+                      <div className="rounded-2xl border border-[#dce4cd] bg-[#f4f7ee] px-5 py-4 text-sm font-semibold text-[#354632] sm:text-base">
+                        {overview.highlight}
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718352]">
+                            Project Area
+                          </p>
+                          <p className="mt-1.5 font-serif text-2xl font-semibold text-[#263624]">
+                            {overview.projectArea}
+                          </p>
                         </div>
-
-                        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                          <div>
-                            <p className="text-sm text-slate-500">Project Area</p>
-                            <p className="mt-2 text-2xl font-black text-slate-950">{overview.projectArea}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-slate-500">Configurations</p>
-                            <p className="mt-2 text-2xl font-black text-slate-950">{overview.configurations}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-slate-500">RERA / Status</p>
-                            <p className="mt-2 text-2xl font-black text-slate-950">{overview.reraStatus}</p>
-                          </div>
+                        <div className="rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718352]">
+                            Configurations
+                          </p>
+                          <p className="mt-1.5 font-serif text-2xl font-semibold text-[#263624]">
+                            {overview.configurations}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] p-4">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718352]">
+                            RERA / Status
+                          </p>
+                          <p className="mt-1.5 font-serif text-2xl font-semibold text-[#263624]">
+                            {overview.reraStatus}
+                          </p>
                         </div>
                       </div>
                     </div>
                   ) : null}
 
                   {activeTab === "amenities" ? (
-                    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                      <h2 className="text-2xl font-black text-slate-950">Amenities</h2>
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
+                        Project Highlights &amp; Amenities
+                      </h2>
                       <div className="mt-5 grid gap-3 sm:grid-cols-2">
                         {projectAmenities.map((item) => (
                           <div
                             key={item}
-                            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base font-medium text-slate-700"
+                            className="flex items-center gap-3 rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] px-4 py-3.5 text-sm font-medium text-[#33402f]"
                           >
-                            {item}
+                            <FiCheckCircle className="h-4 w-4 shrink-0 text-[#688045]" />
+                            <span>{item}</span>
                           </div>
                         ))}
                       </div>
@@ -595,31 +629,34 @@ export default function ProjectDetails() {
                   ) : null}
 
                   {activeTab === "location" ? (
-                    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                      <h2 className="text-2xl font-black text-slate-950">Project Location</h2>
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
+                        Project Location
+                      </h2>
                       <div className="mt-5 grid gap-4 md:grid-cols-2">
-                        <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
-                          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
+                        <div className="rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] p-5">
+                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
                             Address
                           </p>
-                          <p className="mt-3 text-lg font-semibold text-slate-900">
-                            {project?.address || "Address not available"}
+                          <p className="mt-2 text-base font-semibold text-[#263624]">
+                            {project?.address || "Address available on inquiry"}
                           </p>
                         </div>
-                        <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
-                          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
+                        <div className="rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7] p-5">
+                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
                             City / Area
                           </p>
-                          <p className="mt-3 text-lg font-semibold text-slate-900">
+                          <p className="mt-2 text-base font-semibold text-[#263624]">
                             {project?.location || "Surat"}
                           </p>
                         </div>
                       </div>
-                      <p className="mt-5 text-base leading-8 text-slate-600">
-                        {project?.locationDescription || "This section keeps the location details easy to scan for users who want quick clarity before contacting your team."}
+                      <p className="mt-5 text-sm leading-7 text-[#5b6557] sm:text-base">
+                        {project?.locationDescription ||
+                          "Conveniently connected to daily essentials, major roads, and thriving residential corridors in Surat."}
                       </p>
 
-                      <div className="mt-6 overflow-hidden rounded-[1.5rem] border border-slate-200">
+                      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e6e8df]">
                         <iframe
                           title="Project location map"
                           src={mapEmbedUrl}
@@ -633,10 +670,12 @@ export default function ProjectDetails() {
                   ) : null}
 
                   {activeTab === "virtual-tour" ? (
-                    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                      <h2 className="text-2xl font-black text-slate-950">Virtual Tour</h2>
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
+                        Virtual Tour
+                      </h2>
                       {virtualTour.url ? (
-                        <div className="mt-5 overflow-hidden rounded-[1.75rem] border border-slate-200">
+                        <div className="mt-5 overflow-hidden rounded-2xl border border-[#e6e8df]">
                           <iframe
                             title={virtualTour.title}
                             src={virtualTour.url}
@@ -648,12 +687,12 @@ export default function ProjectDetails() {
                           />
                         </div>
                       ) : (
-                        <div className="mt-5 flex min-h-[280px] flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-slate-300 bg-slate-50 px-6 text-center">
-                          <FiPlayCircle className="h-14 w-14 text-primary" />
-                          <p className="mt-4 text-xl font-bold text-slate-950">
+                        <div className="mt-5 flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfd6c3] bg-[#fbfaf7] px-6 text-center">
+                          <FiPlayCircle className="h-12 w-12 text-[#718352]" />
+                          <p className="mt-4 font-serif text-2xl font-semibold text-[#263624]">
                             {virtualTour.title}
                           </p>
-                          <p className="mt-2 max-w-xl text-base leading-7 text-slate-600">
+                          <p className="mt-2 max-w-xl text-sm leading-6 text-[#5b6557]">
                             {virtualTour.description}
                           </p>
                         </div>
@@ -662,42 +701,68 @@ export default function ProjectDetails() {
                   ) : null}
 
                   {activeTab === "faq" ? (
-                    <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                      <h2 className="text-2xl font-black text-slate-950">Frequently Asked Questions</h2>
-                      <div className="mt-5 space-y-4">
-                        {faqItems.map((item) => (
-                          <div
-                            key={item.question}
-                            className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
-                          >
-                            <p className="text-lg font-bold text-slate-950">{item.question}</p>
-                            <p className="mt-2 text-base leading-7 text-slate-600">{item.answer}</p>
-                          </div>
-                        ))}
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
+                        Frequently Asked Questions
+                      </h2>
+                      <div className="mt-5 space-y-3">
+                        {faqItems.map((item, idx) => {
+                          const isOpen = openFaqIndex === idx;
+                          return (
+                            <div
+                              key={item.question}
+                              className="overflow-hidden rounded-2xl border border-[#e6e8dc] bg-[#fbfaf7]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                              >
+                                <span className="text-base font-semibold text-[#263624]">
+                                  {item.question}
+                                </span>
+                                <FiChevronDown
+                                  className={`h-5 w-5 shrink-0 text-[#718352] transition-transform ${
+                                    isOpen ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </button>
+                              {isOpen && (
+                                <p className="border-t border-[#eceee5] bg-white px-5 py-4 text-sm leading-7 text-[#5b6557]">
+                                  {item.answer}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   ) : null}
                 </div>
               </div>
 
-              <aside className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:p-8 xl:sticky xl:top-28 xl:self-start">
-                <p className="text-sm text-slate-500">{contactCard.developedByLabel}</p>
-                <p className="mt-2 text-2xl font-black text-slate-950">
+              <aside className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-8 xl:sticky xl:top-24 xl:self-start">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
+                  {contactCard.developedByLabel}
+                </p>
+                <p className="mt-1.5 text-xl font-semibold text-[#263624]">
                   {contactCard.developedBy}
                 </p>
 
-                <div className="my-6 h-px bg-slate-200" />
+                <div className="my-5 h-px bg-[#eceee5]" />
 
-                <h3 className="text-3xl font-black text-slate-950">{contactCard.title}</h3>
+                <h3 className="font-serif text-2xl font-semibold text-[#263624]">
+                  {contactCard.title}
+                </h3>
 
-                <form onSubmit={handleLeadSubmit} className="mt-6 space-y-4">
+                <form onSubmit={handleLeadSubmit} className="mt-5 space-y-4">
                   <input
                     type="text"
                     name="name"
                     value={leadForm.name}
                     onChange={handleLeadChange}
-                    placeholder="Name"
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                    placeholder="Your Full Name"
+                    className="w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] placeholder:text-[#869081] focus:border-[#718352] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#718352]/10"
                     disabled={submittingLead}
                   />
 
@@ -706,21 +771,21 @@ export default function ProjectDetails() {
                     name="mobile"
                     value={leadForm.mobile}
                     onChange={handleLeadChange}
-                    placeholder="Mobile Number"
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                    placeholder="10-Digit Mobile Number"
+                    className="w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] placeholder:text-[#869081] focus:border-[#718352] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#718352]/10"
                     disabled={submittingLead}
                   />
 
                   <button
                     type="submit"
                     disabled={submittingLead}
-                    className="w-full rounded-2xl bg-blue-600 px-6 py-4 text-xl font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-xl bg-[#354632] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#354632]/15 transition hover:bg-[#263624] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submittingLead ? "Submitting..." : contactCard.buttonLabel}
                   </button>
                 </form>
 
-                <p className="mt-5 text-center text-sm font-medium text-slate-500">
+                <p className="mt-4 text-center text-xs font-medium text-[#687064]">
                   {contactCard.note}
                 </p>
               </aside>

@@ -59,24 +59,19 @@ export default function ReviewForm({ onReviewSubmit }) {
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Call the parent callback if provided
       if (onReviewSubmit) {
         await onReviewSubmit(formData);
       }
 
       toast.success("Thank you! Your review has been submitted successfully!");
 
-      // Reset form
       setFormData({
         name: "",
         phone: "",
         rating: 5,
         testimonial: "",
       });
-    } catch (error) {
+    } catch {
       toast.error("Failed to submit review. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -84,19 +79,25 @@ export default function ReviewForm({ onReviewSubmit }) {
   };
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50 p-6 shadow-sm sm:p-8 lg:p-10">
+    <section className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_24px_70px_rgba(38,54,36,0.06)] sm:p-9 lg:p-12">
       <div className="text-center">
-        <h2 className="text-4xl font-bold text-slate-900 sm:text-5xl">Share Your Experience</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-600 sm:text-xl">
-          Help other clients know about your experience with Shree Jalaram Estate Agency.
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#718352]">
+          Write a Testimonial
+        </p>
+        <h2 className="mt-2 font-serif text-3xl font-semibold text-[#263624] sm:text-4xl">
+          Share Your{" "}
+          <span className="italic font-medium text-[#526640]">Experience</span>
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-base text-[#5b6557]">
+          Help fellow buyers and investors know about your journey with Shree
+          Jalaram Estate Agency.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-2xl">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {/* Name Field */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="name" className="block text-sm font-semibold text-slate-800">
+            <label htmlFor="name" className="block text-sm font-semibold text-[#263624]">
               Your Name *
             </label>
             <input
@@ -106,14 +107,13 @@ export default function ReviewForm({ onReviewSubmit }) {
               value={formData.name}
               onChange={handleChange}
               placeholder="Enter your full name"
-              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-500 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-2 w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] placeholder-[#869081] transition focus:border-[#718352] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#718352]/10"
               disabled={isSubmitting}
             />
           </div>
 
-          {/* Phone Field */}
           <div>
-            <label htmlFor="phone" className="block text-sm font-semibold text-slate-800">
+            <label htmlFor="phone" className="block text-sm font-semibold text-[#263624]">
               Phone Number *
             </label>
             <input
@@ -123,42 +123,39 @@ export default function ReviewForm({ onReviewSubmit }) {
               value={formData.phone}
               onChange={handleChange}
               placeholder="Enter your 10-digit number"
-              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-500 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="mt-2 w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] placeholder-[#869081] transition focus:border-[#718352] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#718352]/10"
               disabled={isSubmitting}
             />
           </div>
         </div>
 
-        {/* Rating Field */}
         <div className="mt-6">
-          <label className="block text-sm font-semibold text-slate-800">Your Rating *</label>
-          <div className="mt-3 flex gap-2">
+          <label className="block text-sm font-semibold text-[#263624]">Your Rating *</label>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
                 type="button"
                 onClick={() => handleRatingChange(star)}
                 disabled={isSubmitting}
-                className="transition-transform duration-200 hover:scale-110"
+                aria-label={`Rate ${star} out of 5 stars`}
+                className="rounded-lg p-1 transition-transform duration-200 hover:scale-110"
               >
                 <FaStar
-                  className={`h-8 w-8 ${
-                    star <= formData.rating
-                      ? "text-yellow-400"
-                      : "text-slate-300"
+                  className={`h-7 w-7 ${
+                    star <= formData.rating ? "text-amber-500" : "text-[#dce0d5]"
                   }`}
                 />
               </button>
             ))}
-            <span className="ml-3 text-sm font-semibold text-slate-600">
-              {formData.rating} out of 5 stars
+            <span className="ml-2 rounded-full bg-[#eef2e6] px-3 py-1 text-xs font-semibold text-[#3f5332]">
+              {formData.rating} / 5 stars
             </span>
           </div>
         </div>
 
-        {/* Testimonial Field */}
         <div className="mt-6">
-          <label htmlFor="testimonial" className="block text-sm font-semibold text-slate-800">
+          <label htmlFor="testimonial" className="block text-sm font-semibold text-[#263624]">
             Your Review *
           </label>
           <textarea
@@ -168,38 +165,38 @@ export default function ReviewForm({ onReviewSubmit }) {
             onChange={handleChange}
             placeholder="Share your experience with us (minimum 20 characters)..."
             rows="5"
-            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-500 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="mt-2 w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-4 py-3 text-sm text-[#263624] placeholder-[#869081] transition focus:border-[#718352] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#718352]/10"
             disabled={isSubmitting}
           />
-          <div className="mt-2 text-sm text-slate-600">
-            {formData.testimonial.length > 0 && (
-              <p>{formData.testimonial.length} characters (minimum 20 required)</p>
-            )}
-          </div>
+          {formData.testimonial.length > 0 && (
+            <p className="mt-2 text-xs text-[#687064]">
+              {formData.testimonial.length} characters (minimum 20 required)
+            </p>
+          )}
         </div>
 
-        {/* Submit Button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-8 w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3 text-lg font-semibold text-white shadow-md transition hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#354632] px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-[#354632]/15 transition hover:-translate-y-0.5 hover:bg-[#263624] disabled:cursor-not-allowed disabled:opacity-55"
         >
           {isSubmitting ? (
             <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
               Submitting...
             </>
           ) : (
             <>
-              <FaPaperPlane className="h-5 w-5" />
+              <FaPaperPlane className="h-4 w-4" />
               Submit Review
             </>
           )}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
-        * All fields are required. Your review helps other clients make informed decisions.
+      <p className="mt-6 text-center text-xs text-[#687064]">
+        * All fields are required. Your honest feedback helps other families and
+        investors make informed decisions.
       </p>
     </section>
   );

@@ -1,33 +1,37 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
 
 export default function AboutStorySection({ story, isLoading = false }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const isAboutPage = pathname === "/aboutus";
 
-  const handleCtaClick = () => {
-    if (!story?.ctaPath) {
+  const handlePrimaryCta = () => {
+    if (isAboutPage) {
+      navigate("/projects");
       return;
     }
 
-    if (pathname !== story.ctaPath) {
+    if (story?.ctaPath) {
       navigate(story.ctaPath);
-      return;
     }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (isLoading) {
     return (
       <section className="page-container">
-        <div className="rounded-3xl bg-slate-100 p-6 sm:p-8 lg:p-10">
+        <div className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 sm:p-8 lg:p-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-            <div className="h-[320px] animate-pulse rounded-3xl bg-slate-200" />
-            <div className="space-y-4">
-              <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
-              <div className="h-10 w-full animate-pulse rounded bg-slate-200" />
-              <div className="h-24 w-full animate-pulse rounded bg-slate-200" />
-              <div className="h-12 w-56 animate-pulse rounded-full bg-slate-200" />
+            <div className="h-[340px] animate-pulse rounded-3xl bg-[#eef0e8] sm:h-[420px]" />
+            <div className="space-y-5 py-2">
+              <div className="h-4 w-44 animate-pulse rounded bg-[#eef0e8]" />
+              <div className="h-12 w-full animate-pulse rounded bg-[#eef0e8]" />
+              <div className="h-24 w-full animate-pulse rounded bg-[#f4f5ef]" />
+              <div className="grid grid-cols-3 gap-3">
+                <div className="h-24 animate-pulse rounded-2xl bg-[#f4f5ef]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-[#f4f5ef]" />
+                <div className="h-24 animate-pulse rounded-2xl bg-[#f4f5ef]" />
+              </div>
             </div>
           </div>
         </div>
@@ -41,55 +45,103 @@ export default function AboutStorySection({ story, isLoading = false }) {
 
   return (
     <section className="page-container">
-      <div className="rounded-[2rem] border border-[#e9e9df] bg-white p-6 shadow-[0_20px_65px_rgba(47,55,39,0.06)] sm:p-8 lg:p-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
+      <div className="relative overflow-hidden rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_24px_70px_rgba(38,54,36,0.06)] sm:p-9 lg:p-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#eef2e6]/70 blur-3xl"
+        />
+
+        <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.96fr_1.04fr] lg:gap-14">
+          {/* Framed Visual Column */}
           <div className="relative">
-            <div className="rounded-[1.7rem] bg-[#e7e9df] p-3 sm:p-4">
-              <img
-                src={story.heroImage}
-                alt={story.heroImageAlt}
-                className="h-[340px] w-full rounded-[1.3rem] object-cover sm:h-[420px]"
-              />
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-[#e3e7da] bg-[#eef1e7] p-3 shadow-inner sm:p-3.5">
+              <div className="relative overflow-hidden rounded-[1.3rem]">
+                <img
+                  src={story.heroImage}
+                  alt={story.heroImageAlt}
+                  className="h-[340px] w-full object-cover transition duration-700 hover:scale-[1.03] sm:h-[440px]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#162115]/55 via-transparent to-[#162115]/10" />
+
+                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#182419]/75 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#a6c85c]" />
+                  Since 2007 · Surat
+                </span>
+              </div>
             </div>
 
-            <div className="absolute bottom-6 left-6 max-w-[230px] rounded-2xl border border-white/70 bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-8 sm:left-8 sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#78865b]">
-                Rooted in Surat
-              </p>
-              <p className="mt-1 font-serif text-2xl text-[#354632]">
-                {story.stats?.[1]?.value || "14+ years"}
-              </p>
-              <p className="mt-1 text-xs text-[#687064]">of local real estate experience</p>
+            <div className="absolute -bottom-3 left-5 right-5 flex items-center justify-between gap-4 rounded-2xl border border-[#e6e8df] bg-white/95 px-5 py-4 shadow-xl shadow-[#263624]/10 backdrop-blur-md sm:bottom-6 sm:left-7 sm:right-auto sm:max-w-[275px]">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718352]">
+                  Rooted in Surat
+                </p>
+                <p className="mt-1 font-serif text-2xl font-semibold leading-none text-[#263624]">
+                  {story.stats?.[1]?.value || "14+ Years"}
+                </p>
+                <p className="mt-1.5 text-xs text-[#5b6557]">
+                  of trusted local advisory
+                </p>
+              </div>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef2e6] text-[#354632]">
+                <FiCheckCircle className="h-5 w-5" />
+              </span>
             </div>
           </div>
 
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#78865b]">
-              {story.kicker}
-            </p>
-            <h2 className="mt-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl lg:text-4xl">
+          {/* Narrative & Metrics Column */}
+          <div className="pt-2 lg:pt-0">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#dfe5d4] bg-[#f7f8f4] px-3.5 py-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#718352]" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#526640]">
+                {story.kicker}
+              </p>
+            </div>
+
+            <h2 className="mt-4 font-serif text-3xl font-semibold leading-[1.18] tracking-[-0.02em] text-[#263624] sm:text-4xl lg:text-[2.5rem]">
               {story.title}
             </h2>
 
-            <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">{story.intro}</p>
-            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{story.details}</p>
+            <p className="mt-5 text-base leading-relaxed text-[#4b5648] sm:text-[1.0625rem]">
+              {story.intro}
+            </p>
+            <p className="mt-3.5 text-base leading-relaxed text-[#5b6557]">
+              {story.details}
+            </p>
 
-            <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {/* Structured Metrics Cards */}
+            <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               {story.stats?.map((item) => (
-                <div key={item.label} className="rounded-xl bg-[#f7f7f2] p-3 sm:bg-transparent sm:p-0">
-                  <p className="text-2xl font-semibold leading-tight text-[#354632] sm:text-3xl">{item.value}</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">{item.label}</p>
+                <div
+                  key={item.label}
+                  className="flex flex-col justify-between rounded-2xl border border-[#e6e8dc] bg-[#f7f6f1] px-4 py-4 transition hover:border-[#c9d4b6] hover:bg-[#f2f4ec]"
+                >
+                  <p className="font-serif text-2xl font-semibold tracking-tight text-[#263624] sm:text-[1.75rem]">
+                    {item.value}
+                  </p>
+                  <p className="mt-1.5 text-xs font-medium leading-5 text-[#5b6557]">
+                    {item.label}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={handleCtaClick}
-              className="mt-8 inline-flex rounded-full bg-[#354632] px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-[#354632]/15 transition hover:-translate-y-0.5 hover:bg-[#263624] sm:px-8 sm:py-3.5"
-            >
-              {story.ctaLabel}
-            </button>
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={handlePrimaryCta}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#354632] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#354632]/15 transition hover:-translate-y-0.5 hover:bg-[#263624]"
+              >
+                {isAboutPage ? "Explore Our Projects" : story.ctaLabel}
+                <FiArrowRight className="h-4 w-4" />
+              </button>
+
+              <Link
+                to={isAboutPage ? "/contactus" : "/projects"}
+                className="inline-flex items-center gap-2 rounded-full border border-[#d6dbcd] bg-white px-6 py-3.5 text-sm font-semibold text-[#263624] transition hover:border-[#9aaa7d] hover:bg-[#f7f8f4]"
+              >
+                {isAboutPage ? "Book Consultation" : "View Projects"}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

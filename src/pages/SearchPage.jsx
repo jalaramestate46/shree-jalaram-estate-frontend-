@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { FiBriefcase, FiHome, FiSearch } from "react-icons/fi";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FiBriefcase, FiHome, FiRefreshCw, FiSearch, FiSliders, FiX } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import PropertyCard from "@/components/PropertyCardItem";
 import { propertyService } from "@/service/propertyService";
@@ -8,7 +8,7 @@ import { searchService } from "@/service/searchService";
 const defaultSearchSettings = {
   pageTitle: "Search Properties In Surat",
   pageDescription:
-    "Find residential and commercial properties with filters for buy, rent, BHK, location, and category.",
+    "Find verified residential and commercial properties with filters for buy, rent, BHK, location, and category.",
   heroImage: "",
   transactionTypeOptions: ["Buy", "Rent"],
   propertyTypeOptions: ["Residential", "Commercial"],
@@ -36,6 +36,7 @@ export default function SearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [filters, setFilters] = useState(initialFilters);
+  const [sortBy, setSortBy] = useState("relevant");
   const [searchSettings, setSearchSettings] = useState(defaultSearchSettings);
   const [isLoading, setIsLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -116,7 +117,24 @@ export default function SearchPage() {
       : defaultSearchSettings.bathroomOptions;
   }, [searchSettings]);
 
-  const fetchSearch = async (nextFilters = filters, nextTitle = title) => {
+  const sortedResults = useMemo(() => {
+    const list = [...searchResults];
+    if (sortBy === "area-desc") {
+      return list.sort((a, b) => Number(b?.sqt || 0) - Number(a?.sqt || 0));
+    }
+    if (sortBy === "area-asc") {
+      return list.sort((a, b) => Number(a?.sqt || 0) - Number(b?.sqt || 0));
+    }
+    if (sortBy === "price-asc") {
+      return list.sort((a, b) => Number(a?.price || 0) - Number(b?.price || 0));
+    }
+    if (sortBy === "price-desc") {
+      return list.sort((a, b) => Number(b?.price || 0) - Number(a?.price || 0));
+    }
+    return list;
+  }, [searchResults, sortBy]);
+
+  const fetchSearch = useCallback(async (nextFilters, nextTitle) => {
     const params = {
       ...(nextTitle.trim() ? { title: nextTitle.trim() } : {}),
       ...(nextFilters.transactionType !== "all"
@@ -139,13 +157,11 @@ export default function SearchPage() {
       setSearchResults(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       setSearchResults([]);
-      setSearchError(
-        error?.message || "Unable to load properties right now."
-      );
+      setSearchError(error?.message || "Unable to load properties right now.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   const applyFilters = () => {
     setShowFilters(false);
@@ -154,8 +170,10 @@ export default function SearchPage() {
 
   const resetFilters = () => {
     setFilters(initialFilters);
+    setSearchQuery("");
+    setSortBy("relevant");
     setSearchError("");
-    fetchSearch(initialFilters, title);
+    fetchSearch(initialFilters, "");
   };
 
   useEffect(() => {
@@ -168,11 +186,9 @@ export default function SearchPage() {
     const loadSearchSettings = async () => {
       try {
         const response = await searchService.getSettings();
-
         if (!mounted) {
           return;
         }
-
         setSearchSettings({
           ...defaultSearchSettings,
           ...(response?.data || {}),
@@ -191,86 +207,122 @@ export default function SearchPage() {
     };
   }, []);
 
+  const lastFetchedTitleRef = useRef(null);
+
   useEffect(() => {
-    if (hasLoadedRef.current && title === searchQuery) {
+    if (hasLoadedRef.current && lastFetchedTitleRef.current === title) {
       return;
     }
 
     hasLoadedRef.current = true;
+    lastFetchedTitleRef.current = title;
     fetchSearch(initialFilters, title);
-  }, [title]);
+  }, [fetchSearch, title]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f7f6f1] pb-20">
       <section
-        className="py-12 text-white"
-        style={searchSettings.heroImage
-          ? {
-              backgroundImage: `linear-gradient(rgba(30, 64, 175, 0.88), rgba(30, 64, 175, 0.88)), url(${searchSettings.heroImage})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }
-          : { backgroundColor: "#1d4ed8" }}
+        className="relative isolate overflow-hidden bg-[#1e2c1d] py-14 text-white sm:py-16"
+        style={
+          searchSettings.heroImage
+            ? {
+                backgroundImage: `linear-gradient(rgba(24, 36, 25, 0.88), rgba(24, 36, 25, 0.9)), url(${searchSettings.heroImage})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : undefined
+        }
       >
-        <div className="container mx-auto px-4">
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10"
+        />
+
+        <div className="page-container relative z-10">
           <div className="mx-auto max-w-4xl">
-            <h1 className="mb-3 text-3xl font-bold">{searchSettings.pageTitle}</h1>
-            <p className="mb-6 text-base text-blue-100">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#b8ce79]" />
+              Property Discovery · Surat
+            </span>
+            <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight sm:text-5xl">
+              {searchSettings.pageTitle}
+            </h1>
+            <p className="mt-3 max-w-2xl text-base text-white/75">
               {searchSettings.pageDescription}
             </p>
 
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search by location, property type, or keywords..."
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    fetchSearch(filters, searchQuery);
-                  }
-                }}
-                className="w-full rounded-lg py-4 pl-12 pr-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-gray-400" />
+            <div className="mt-7 flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/95 p-2 shadow-2xl sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <FiSearch className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#718352]" />
+                <input
+                  type="text"
+                  placeholder="Search by area (Adajan, Jahangirabad...), property type, or keyword..."
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      fetchSearch(filters, searchQuery);
+                    }
+                  }}
+                  className="w-full rounded-xl bg-transparent py-3 pl-12 pr-4 text-sm text-[#263624] placeholder:text-[#7c8678] focus:outline-none sm:text-base"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => fetchSearch(filters, searchQuery)}
+                className="rounded-xl bg-[#354632] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#263624]"
+              >
+                Search Properties
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="flex flex-col gap-8 lg:flex-row">
+      <main className="page-container pt-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
           <div className="lg:hidden">
             <button
               type="button"
               onClick={() => setShowFilters((prev) => !prev)}
-              className="rounded-lg bg-white px-4 py-2 font-semibold text-slate-800 shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#dce0d5] bg-white px-4 py-2.5 text-sm font-semibold text-[#263624] shadow-sm"
             >
-              {showFilters ? "Hide Filters" : "Show Filters"}
+              <FiSliders className="h-4 w-4 text-[#718352]" />
+              {showFilters ? "Hide Filters" : "Filter Properties"}
             </button>
           </div>
 
           <aside
-            className={`rounded-xl bg-white p-6 shadow-sm ${
-              showFilters ? "block lg:w-80" : "hidden lg:block lg:w-80"
+            className={`rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] lg:sticky lg:top-24 lg:w-80 lg:shrink-0 ${
+              showFilters ? "block" : "hidden lg:block"
             }`}
           >
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-xl font-bold text-gray-800">Filters</h3>
+            <div className="mb-6 flex items-center justify-between border-b border-[#eceee5] pb-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#718352]">
+                  Refine Results
+                </p>
+                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#263624]">
+                  Filters
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowFilters(false)}
-                className="text-gray-500 hover:text-gray-700 lg:hidden"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-[#f2f3ed] lg:hidden"
+                aria-label="Close filters"
               >
-                &times;
+                <FiX className="h-5 w-5" />
               </button>
             </div>
 
             <div className="space-y-6">
               <div>
-                <h4 className="mb-3 font-medium text-gray-700">Transaction Type</h4>
+                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#526640]">
+                  Transaction Type
+                </h4>
                 <div className="space-y-2">
-                  <label className="flex items-center">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]">
                     <input
                       type="radio"
                       checked={filters.transactionType === "all"}
@@ -281,12 +333,15 @@ export default function SearchPage() {
                           category: "all",
                         }))
                       }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 accent-[#354632]"
                     />
-                    <span className="ml-2 text-gray-600">All</span>
+                    <span>All</span>
                   </label>
                   {transactionTypeOptions.map((transactionType) => (
-                    <label key={transactionType} className="flex items-center">
+                    <label
+                      key={transactionType}
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]"
+                    >
                       <input
                         type="radio"
                         checked={filters.transactionType === transactionType}
@@ -297,18 +352,20 @@ export default function SearchPage() {
                             category: "all",
                           }))
                         }
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 accent-[#354632]"
                       />
-                      <span className="ml-2 text-gray-600">{transactionType}</span>
+                      <span>{transactionType}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="mb-3 font-medium text-gray-700">Property Type</h4>
+                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#526640]">
+                  Property Type
+                </h4>
                 <div className="space-y-2">
-                  <label className="flex items-center">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]">
                     <input
                       type="radio"
                       checked={filters.propertyType === "all"}
@@ -319,12 +376,15 @@ export default function SearchPage() {
                           category: "all",
                         }))
                       }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 accent-[#354632]"
                     />
-                    <span className="ml-2 text-gray-600">All Properties</span>
+                    <span>All Properties</span>
                   </label>
                   {propertyTypeOptions.map((propertyType) => (
-                    <label key={propertyType} className="flex items-center">
+                    <label
+                      key={propertyType}
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]"
+                    >
                       <input
                         type="radio"
                         checked={filters.propertyType === propertyType}
@@ -335,11 +395,15 @@ export default function SearchPage() {
                             category: "all",
                           }))
                         }
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 accent-[#354632]"
                       />
-                      <span className="ml-2 flex items-center text-gray-600">
-                        {propertyType === "Residential" ? <FiHome className="mr-1" /> : null}
-                        {propertyType === "Commercial" ? <FiBriefcase className="mr-1" /> : null}
+                      <span className="inline-flex items-center gap-1.5">
+                        {propertyType === "Residential" ? (
+                          <FiHome className="h-3.5 w-3.5 text-[#718352]" />
+                        ) : null}
+                        {propertyType === "Commercial" ? (
+                          <FiBriefcase className="h-3.5 w-3.5 text-[#718352]" />
+                        ) : null}
                         {propertyType}
                       </span>
                     </label>
@@ -348,32 +412,45 @@ export default function SearchPage() {
               </div>
 
               <div>
-                <h4 className="mb-3 font-medium text-gray-700">Category</h4>
-                <div className="space-y-2">
+                <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#526640]">
+                  Category
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFilters((prev) => ({ ...prev, category: "all" }))}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      filters.category === "all"
+                        ? "bg-[#354632] text-white"
+                        : "border border-[#dce0d5] bg-[#fbfaf7] text-[#4b5648] hover:border-[#9aaa7d]"
+                    }`}
+                  >
+                    All
+                  </button>
                   {categoryOptions.map((type) => (
-                    <label key={type} className="flex items-center">
-                      <input
-                        type="radio"
-                        checked={filters.category === type}
-                        onChange={() =>
-                          setFilters((prev) => ({
-                            ...prev,
-                            category: type,
-                          }))
-                        }
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="ml-2 text-gray-600">{type}</span>
-                    </label>
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setFilters((prev) => ({ ...prev, category: type }))}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        filters.category === type
+                          ? "bg-[#354632] text-white"
+                          : "border border-[#dce0d5] bg-[#fbfaf7] text-[#4b5648] hover:border-[#9aaa7d]"
+                      }`}
+                    >
+                      {type}
+                    </button>
                   ))}
                 </div>
               </div>
 
               {searchSettings.showPropertySubtype && subCategoryOptions.length > 0 && (
                 <div>
-                  <h4 className="mb-3 font-medium text-gray-700">Property Subtype</h4>
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#526640]">
+                    Property Subtype
+                  </h4>
                   <div className="space-y-2">
-                    <label className="flex items-center">
+                    <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]">
                       <input
                         type="radio"
                         checked={filters.subCategory === "all"}
@@ -383,12 +460,15 @@ export default function SearchPage() {
                             subCategory: "all",
                           }))
                         }
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                        className="h-4 w-4 accent-[#354632]"
                       />
-                      <span className="ml-2 text-gray-600">All</span>
+                      <span>All</span>
                     </label>
                     {subCategoryOptions.map((subType) => (
-                      <label key={subType} className="flex items-center">
+                      <label
+                        key={subType}
+                        className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3f4b3c]"
+                      >
                         <input
                           type="radio"
                           checked={filters.subCategory === subType}
@@ -398,9 +478,9 @@ export default function SearchPage() {
                               subCategory: subType,
                             }))
                           }
-                          className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                          className="h-4 w-4 accent-[#354632]"
                         />
-                        <span className="ml-2 text-gray-600">{subType}</span>
+                        <span>{subType}</span>
                       </label>
                     ))}
                   </div>
@@ -409,140 +489,156 @@ export default function SearchPage() {
 
               {(filters.propertyType === "Residential" || filters.propertyType === "all") && (
                 <div>
-                  <h4 className="mb-3 font-medium text-gray-700">BHK</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input
-                        type="radio"
-                        checked={filters.bedrooms === ""}
-                        onChange={() =>
-                          setFilters((prev) => ({
-                            ...prev,
-                            bedrooms: "",
-                          }))
-                        }
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="ml-2 text-gray-600">Any</span>
-                    </label>
+                  <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#526640]">
+                    Bedrooms (BHK)
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFilters((prev) => ({ ...prev, bedrooms: "" }))}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        filters.bedrooms === ""
+                          ? "bg-[#354632] text-white"
+                          : "border border-[#dce0d5] bg-[#fbfaf7] text-[#4b5648] hover:border-[#9aaa7d]"
+                      }`}
+                    >
+                      Any
+                    </button>
                     {bhkOptions.map((bhk) => (
-                      <label key={bhk} className="flex items-center">
-                        <input
-                          type="radio"
-                          checked={filters.bedrooms === bhk}
-                          onChange={() =>
-                            setFilters((prev) => ({
-                              ...prev,
-                              bedrooms: bhk,
-                            }))
-                          }
-                          className="h-4 w-4 text-blue-600 focus:ring-blue-500"
-                        />
-                        <span className="ml-2 text-gray-600">{bhk}BHK</span>
-                      </label>
+                      <button
+                        key={bhk}
+                        type="button"
+                        onClick={() => setFilters((prev) => ({ ...prev, bedrooms: bhk }))}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                          filters.bedrooms === bhk
+                            ? "bg-[#354632] text-white"
+                            : "border border-[#dce0d5] bg-[#fbfaf7] text-[#4b5648] hover:border-[#9aaa7d]"
+                        }`}
+                      >
+                        {bhk} BHK
+                      </button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {searchSettings.showBathrooms && (filters.propertyType === "Residential" || filters.propertyType === "all") && (
-                <div>
-                  <label htmlFor="bathrooms" className="mb-1 block font-medium text-gray-700">
-                    Bathrooms
-                  </label>
-                  <select
-                    id="bathrooms"
-                    value={filters.bathrooms}
-                    onChange={(event) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        bathrooms: event.target.value,
-                      }))
-                    }
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Any</option>
-                    {bathroomOptions.map((bathroomOption) => (
-                      <option key={bathroomOption} value={bathroomOption}>
-                        {bathroomOption}+
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              {searchSettings.showBathrooms &&
+                (filters.propertyType === "Residential" || filters.propertyType === "all") && (
+                  <div>
+                    <label
+                      htmlFor="bathrooms"
+                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-[#526640]"
+                    >
+                      Bathrooms
+                    </label>
+                    <select
+                      id="bathrooms"
+                      value={filters.bathrooms}
+                      onChange={(event) =>
+                        setFilters((prev) => ({
+                          ...prev,
+                          bathrooms: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#263624] focus:border-[#718352] focus:outline-none"
+                    >
+                      <option value="">Any</option>
+                      {bathroomOptions.map((bathroomOption) => (
+                        <option key={bathroomOption} value={bathroomOption}>
+                          {bathroomOption}+
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-              <div className="flex space-x-3 pt-4">
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="flex-1 rounded-lg bg-gray-200 px-4 py-2 text-gray-800 transition duration-300 hover:bg-gray-300"
-                >
-                  Reset
-                </button>
+              <div className="flex flex-col gap-2.5 border-t border-[#eceee5] pt-5">
                 <button
                   type="button"
                   onClick={applyFilters}
-                  className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-white transition duration-300 hover:bg-blue-700"
+                  className="w-full rounded-xl bg-[#354632] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263624]"
                 >
-                  Apply
+                  Apply Filters
+                </button>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#dce0d5] bg-white px-4 py-2.5 text-sm font-semibold text-[#4b5648] transition hover:bg-[#f7f8f4]"
+                >
+                  <FiRefreshCw className="h-3.5 w-3.5" />
+                  Reset All
                 </button>
               </div>
             </div>
           </aside>
 
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             {searchError ? (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+              <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm font-medium text-amber-800">
                 {searchError}
               </div>
             ) : null}
 
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-800">
-                {searchQuery ? `Results for "${searchQuery}"` : "Properties"}
-                <span className="ml-2 text-sm font-normal text-gray-600">
-                  ({searchResults.length} found)
-                </span>
-              </h2>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e6e8df] bg-white px-5 py-4 shadow-sm">
+              <div>
+                <h2 className="text-lg font-semibold text-[#263624] sm:text-xl">
+                  {searchQuery ? `Results for "${searchQuery}"` : "Verified Listings"}
+                </h2>
+                <p className="text-xs font-medium text-[#718352]">
+                  {sortedResults.length} {sortedResults.length === 1 ? "property" : "properties"} available
+                </p>
+              </div>
 
-              <div className="flex items-center">
-                <label htmlFor="sort" className="mr-2 text-gray-600">
-                  Sort by:
+              <div className="flex items-center gap-2.5">
+                <label htmlFor="sort" className="text-xs font-semibold uppercase tracking-[0.12em] text-[#5b6557]">
+                  Sort:
                 </label>
                 <select
                   id="sort"
-                  className="rounded-lg border border-gray-300 px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="rounded-xl border border-[#dce0d5] bg-[#fbfaf7] px-3.5 py-2 text-sm font-medium text-[#263624] focus:border-[#718352] focus:outline-none"
                 >
-                  <option>Most Relevant</option>
+                  <option value="relevant">Most Relevant</option>
+                  <option value="area-desc">Area: Largest First</option>
+                  <option value="area-asc">Area: Smallest First</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
                 </select>
               </div>
             </div>
 
             {isLoading ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div
                     key={index}
-                    className="h-80 animate-pulse rounded-xl bg-white shadow-sm"
+                    className="h-96 animate-pulse rounded-3xl border border-[#e6e8df] bg-white"
                   />
                 ))}
               </div>
-            ) : searchResults.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {searchResults.map((property, index) => (
+            ) : sortedResults.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                {sortedResults.map((property, index) => (
                   <PropertyCard key={property?._id || index} property={property} />
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl bg-white p-8 text-center shadow-sm">
-                <h3 className="mb-2 text-xl font-semibold text-gray-800">No properties found</h3>
-                <p className="mb-4 text-gray-600">
-                  Try adjusting your search or filters to see more results.
+              <div className="rounded-3xl border border-dashed border-[#cfd6c3] bg-white px-6 py-16 text-center">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eef2e6] text-[#354632]">
+                  <FiSearch className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 font-serif text-2xl font-semibold text-[#263624]">
+                  No properties match these filters
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#5b6557]">
+                  Try broadening your search criteria or reset all filters to view
+                  all available listings in Surat.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="rounded-lg bg-blue-600 px-6 py-2 text-white transition duration-300 hover:bg-blue-700"
+                  className="mt-6 rounded-full bg-[#354632] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263624]"
                 >
                   Reset Filters
                 </button>
