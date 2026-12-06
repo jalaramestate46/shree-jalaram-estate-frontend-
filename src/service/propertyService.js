@@ -1,6 +1,6 @@
 import axios from "axios";
 import { authService } from "./authService";
-import { API_BASE_URL } from "@/utils/api";
+import { API_BASE_URL, PRODUCTION_BACKEND_API } from "@/utils/api";
 import { store } from "@/redux/store";
 import { resetUser } from "../redux/slices/authSlice";
 
@@ -88,9 +88,20 @@ class PropertyService {
         try {
             const res = await this.client.get("/properties/search", {
                 params: query
-            })
+            });
             return res.data;
         } catch (error) {
+            if (API_BASE_URL !== PRODUCTION_BACKEND_API) {
+                try {
+                    const fallbackRes = await axios.get(`${PRODUCTION_BACKEND_API}/properties/search`, {
+                        params: query,
+                        timeout: 60 * 1000,
+                    });
+                    return fallbackRes.data;
+                } catch {
+                    // Fall through to original error handler
+                }
+            }
             throw this.#handleError(error);
         }
     }
@@ -103,9 +114,20 @@ class PropertyService {
      */
     async getPropertyById(propertyId) {
         try {
-            const { data: res } = await this.client.get("/properties/" + propertyId)
+            const { data: res } = await this.client.get("/properties/" + propertyId);
             return res.data;
         } catch (error) {
+            if (API_BASE_URL !== PRODUCTION_BACKEND_API) {
+                try {
+                    const { data: fallbackRes } = await axios.get(
+                        `${PRODUCTION_BACKEND_API}/properties/${propertyId}`,
+                        { timeout: 60 * 1000 }
+                    );
+                    return fallbackRes.data;
+                } catch {
+                    // Fall through to original error handler
+                }
+            }
             throw this.#handleError(error);
         }
     }

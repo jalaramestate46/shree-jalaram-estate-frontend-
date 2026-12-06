@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_BASE_URL } from "@/utils/api";
+import { API_BASE_URL, PRODUCTION_BACKEND_API } from "@/utils/api";
 
 class Service {
     #client;
@@ -70,6 +70,17 @@ class Service {
             const response = await this.#client.get(url, config);
             return response.data;
         } catch (error) {
+            if (API_BASE_URL !== PRODUCTION_BACKEND_API) {
+                try {
+                    const fallback = await axios.get(`${PRODUCTION_BACKEND_API}${url}`, {
+                        ...(config || {}),
+                        timeout: 60 * 1000,
+                    });
+                    return fallback.data;
+                } catch {
+                    // Fall through to original error handler
+                }
+            }
             return this.#handleError(error);
         }
     }

@@ -362,7 +362,7 @@ export default function PropertyDetailsPage() {
                       <FiHome className="mb-2 text-xl text-[#526640]" />
                       <span className="text-xs text-[#687064]">Type</span>
                       <span className="mt-1 font-bold text-[#263624]">
-                        {property?.subCategory || property?.propertyType}
+                        {property?.subCategory || property?.category || property?.propertyType}
                       </span>
                     </div>
                   </div>
@@ -404,7 +404,9 @@ export default function PropertyDetailsPage() {
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[#687064]">Type</span>
-                    <span className="font-semibold text-[#263624]">{property?.subCategory}</span>
+                    <span className="font-semibold text-[#263624]">
+                      {property?.subCategory || property?.category || property?.propertyType}
+                    </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[#687064]">Category</span>

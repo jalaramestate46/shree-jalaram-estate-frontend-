@@ -10,6 +10,8 @@ import { buildPropertyPath, formatPrice } from "@/utils/seo";
 const PROPERTY_IMAGE_FALLBACKS = {
   apartment:
     "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=1200&q=80",
+  flat:
+    "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=1200&q=80",
   bungalows:
     "https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1200&q=80",
   farmhouses:
@@ -39,7 +41,7 @@ const getPropertyCardImage = (property) => {
     return firstImage;
   }
 
-  const subTypeKey = (property?.subCategory || "").trim().toLowerCase();
+  const subTypeKey = (property?.subCategory || property?.category || "").trim().toLowerCase();
   if (PROPERTY_IMAGE_FALLBACKS[subTypeKey]) {
     return PROPERTY_IMAGE_FALLBACKS[subTypeKey];
   }
@@ -88,6 +90,12 @@ export default function PropertyCardItem({ property, favorites }) {
   const cardImage = getPropertyCardImage(property);
   const isResidential = (property?.propertyType || "").toLowerCase() === "residential";
   const formattedPrice = formatPrice(property?.price);
+  const categoryLabel = property?.subCategory || property?.category;
+  const bedroomsLabel = property?.bedrooms
+    ? /bhk/i.test(String(property.bedrooms))
+      ? property.bedrooms
+      : `${property.bedrooms} BHK`
+    : "N/A";
 
   return (
     <article
@@ -150,9 +158,9 @@ export default function PropertyCardItem({ property, favorites }) {
         </p>
 
         <div className="mt-3.5 flex flex-wrap gap-1.5">
-          {property.subCategory && (
+          {categoryLabel && (
             <span className="rounded-full bg-[#eef2e6] px-2.5 py-1 text-[11px] font-semibold text-[#405333]">
-              {property.subCategory}
+              {categoryLabel}
             </span>
           )}
           {property.transactionType && (
@@ -169,8 +177,7 @@ export default function PropertyCardItem({ property, favorites }) {
                 <FaBed className="h-4 w-4" />
               </div>
               <p className="mt-1 text-sm font-bold text-[#263624]">
-                {property.bedrooms || "N/A"}
-                {property.bedrooms ? " BHK" : ""}
+                {bedroomsLabel}
               </p>
             </div>
             <div className="rounded-xl bg-[#fbfaf7] py-2">
@@ -195,7 +202,7 @@ export default function PropertyCardItem({ property, favorites }) {
             <div className="rounded-xl bg-[#fbfaf7] py-2.5">
               <p className="text-[11px] font-medium text-[#687064]">Category</p>
               <p className="mt-0.5 text-sm font-bold text-[#263624]">
-                {property.subCategory || "Commercial"}
+                {categoryLabel || "Commercial"}
               </p>
             </div>
             <div className="rounded-xl bg-[#fbfaf7] py-2.5">

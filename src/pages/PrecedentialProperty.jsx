@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { FiArrowRight, FiBriefcase, FiHome } from "react-icons/fi";
+import React, { useCallback, useEffect, useState } from "react";
+import { FiArrowRight, FiBriefcase, FiHome, FiRefreshCw } from "react-icons/fi";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
-import Alert from "@/components/Alert";
 import PropertyGrid from "@/components/PropertyGrid";
 import { propertyService } from "@/service/propertyService";
 
@@ -14,36 +13,24 @@ export default function PrecedentialProperty() {
   const [errorMessage, setErrorMessage] = useState("");
   const [properties, setProperties] = useState([]);
 
-  useEffect(() => {
-    let mounted = true;
-
-    const fetchProperties = async () => {
-      setLoading(true);
-      setErrorMessage("");
-      try {
-        const propertyType = isResidential ? "Residential" : "Commercial";
-        const response = await propertyService.search({ propertyType });
-        if (mounted) {
-          setProperties(Array.isArray(response?.data) ? response.data : []);
-        }
-      } catch {
-        if (mounted) {
-          setErrorMessage("Unable to load properties right now.");
-          toast.error("Something went wrong");
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchProperties();
-
-    return () => {
-      mounted = false;
-    };
+  const fetchProperties = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage("");
+    try {
+      const propertyType = isResidential ? "Residential" : "Commercial";
+      const response = await propertyService.search({ propertyType });
+      setProperties(Array.isArray(response?.data) ? response.data : []);
+    } catch (error) {
+      setErrorMessage(error?.message || "Unable to load properties right now.");
+      toast.error(error?.message || "Unable to load properties right now.");
+    } finally {
+      setLoading(false);
+    }
   }, [isResidential]);
+
+  useEffect(() => {
+    fetchProperties();
+  }, [fetchProperties]);
 
   return (
     <div className="min-h-screen bg-[#f7f6f1] pb-20">
@@ -107,8 +94,16 @@ export default function PrecedentialProperty() {
 
       <div className="page-container pt-12 sm:pt-16">
         {errorMessage && (
-          <div className="mb-6">
-            <Alert message={errorMessage} />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={fetchProperties}
+              className="inline-flex items-center gap-2 rounded-full bg-[#354632] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#263624]"
+            >
+              <FiRefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </button>
           </div>
         )}
 

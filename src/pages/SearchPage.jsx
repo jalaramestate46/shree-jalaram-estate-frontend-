@@ -136,7 +136,7 @@ export default function SearchPage() {
 
   const fetchSearch = useCallback(async (nextFilters, nextTitle) => {
     const params = {
-      ...(nextTitle.trim() ? { title: nextTitle.trim() } : {}),
+      ...(nextTitle.trim() ? { q: nextTitle.trim(), title: nextTitle.trim() } : {}),
       ...(nextFilters.transactionType !== "all"
         ? { transactionType: nextFilters.transactionType }
         : {}),
