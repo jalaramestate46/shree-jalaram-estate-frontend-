@@ -9,13 +9,14 @@ import {
   FaShieldAlt,
   FaUsers,
 } from "react-icons/fa";
-import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
+import { FiArrowRight, FiArrowUpRight, FiExternalLink, FiX } from "react-icons/fi";
 import AboutStorySection from "../components/AboutStorySection";
 import ReviewsCarousel from "../components/ReviewsCarousel";
 import { aboutService } from "../service/aboutService";
 import { reviewsService } from "../service/reviewsService";
 import { aboutStoryContent } from "../data/aboutContent";
 import { userReviewsData } from "../data/reviewsData";
+import { parseVideoMedia } from "../utils/media";
 
 const defaultIntroContent = {
   videoUrl: "https://www.youtube.com/",
@@ -82,6 +83,7 @@ const AboutUs = () => {
   const [introLoading, setIntroLoading] = useState(true);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
   const didInitAboutFetch = useRef(false);
   const didInitIntroFetch = useRef(false);
   const didInitReviewsFetch = useRef(false);
@@ -258,35 +260,50 @@ const AboutUs = () => {
               </div>
             ) : (
               <div className="grid grid-cols-1 items-center gap-8 p-5 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
-                <a
-                  href={introContent.videoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Watch the Shree Jalaram company introduction"
-                  className="group relative block min-h-[290px] overflow-hidden rounded-3xl bg-[#e8ebe2] sm:min-h-[390px]"
-                >
-                  <img
-                    src={introContent.videoPreviewImage}
-                    alt="Shree Jalaram Estate Agency introduction"
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#152014]/85 via-[#152014]/15 to-transparent" />
-                  <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#182419]/70 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#a6c85c]" />
-                    Agency Film
-                  </span>
-                  <div className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/95 text-[#263624] shadow-2xl transition duration-300 group-hover:scale-110 group-hover:bg-[#a6c85c] sm:h-20 sm:w-20">
-                    <FaPlay className="ml-1 h-5 w-5 sm:h-6 sm:w-6" />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c7d99a]">
-                      Our story in Surat
-                    </p>
-                    <p className="mt-1 font-serif text-xl font-medium sm:text-2xl">
-                      Meet your local property advisors
-                    </p>
-                  </div>
-                </a>
+                {(() => {
+                  const parsedIntroVideo = parseVideoMedia(introContent.videoUrl);
+                  const canPlayInModal = parsedIntroVideo.type === "video" || parsedIntroVideo.type === "iframe";
+
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (canPlayInModal) {
+                          setVideoModalOpen(true);
+                        } else if (introContent.videoUrl) {
+                          window.open(introContent.videoUrl, "_blank", "noopener,noreferrer");
+                        }
+                      }}
+                      aria-label="Watch the Shree Jalaram company introduction"
+                      className="group relative block min-h-[290px] w-full overflow-hidden rounded-3xl bg-[#e8ebe2] text-left sm:min-h-[390px]"
+                    >
+                      <img
+                        src={introContent.videoPreviewImage || "/house.png"}
+                        onError={(e) => {
+                          e.currentTarget.src = "/house.png";
+                        }}
+                        alt="Shree Jalaram Estate Agency introduction"
+                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#152014]/85 via-[#152014]/15 to-transparent" />
+                      <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#182419]/70 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#a6c85c]" />
+                        Agency Film
+                      </span>
+                      <div className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/95 text-[#263624] shadow-2xl transition duration-300 group-hover:scale-110 group-hover:bg-[#a6c85c] sm:h-20 sm:w-20">
+                        <FaPlay className="ml-1 h-5 w-5 sm:h-6 sm:w-6" />
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#c7d99a]">
+                          Our story in Surat
+                        </p>
+                        <p className="mt-1 font-serif text-xl font-medium sm:text-2xl">
+                          Meet your local property advisors
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })()}
 
                 <div className="flex flex-col justify-center">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#718352]">
@@ -434,6 +451,63 @@ const AboutUs = () => {
           <ReviewsCarousel reviews={reviews} isLoading={reviewsLoading} />
         </section>
       </div>
+
+      {/* Inline Video Modal Player */}
+      {videoModalOpen && introContent?.videoUrl && (() => {
+        const media = parseVideoMedia(introContent.videoUrl);
+        return (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setVideoModalOpen(false)}
+          >
+            <div
+              className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#111912] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 text-white">
+                <p className="text-sm font-semibold">{introContent.title || "Shree Jalaram Estate Agency"}</p>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={media.originalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c7d99a] hover:underline"
+                  >
+                    Open Source <FiExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setVideoModalOpen(false)}
+                    aria-label="Close video player"
+                    className="rounded-lg bg-white/10 p-1.5 text-white transition hover:bg-white/20"
+                  >
+                    <FiX className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+              <div className="aspect-video w-full bg-black">
+                {media.type === "video" ? (
+                  <video
+                    src={media.src}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <iframe
+                    title={introContent.title || "Agency Introduction Video"}
+                    src={media.autoplaySrc || media.src}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </main>
   );
 };

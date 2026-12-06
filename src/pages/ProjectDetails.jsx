@@ -16,6 +16,7 @@ import { toast } from "react-toastify";
 import projectService from "@/service/projectService";
 import Alert from "@/components/Alert";
 import Service from "@/service/service";
+import { parseVideoMedia } from "@/utils/media";
 
 const api = new Service();
 
@@ -674,29 +675,47 @@ export default function ProjectDetails() {
                       <h2 className="font-serif text-2xl font-semibold text-[#263624] sm:text-3xl">
                         Virtual Tour
                       </h2>
-                      {virtualTour.url ? (
-                        <div className="mt-5 overflow-hidden rounded-2xl border border-[#e6e8df]">
-                          <iframe
-                            title={virtualTour.title}
-                            src={virtualTour.url}
-                            className="h-[280px] w-full sm:h-[420px]"
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                          />
-                        </div>
-                      ) : (
-                        <div className="mt-5 flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfd6c3] bg-[#fbfaf7] px-6 text-center">
-                          <FiPlayCircle className="h-12 w-12 text-[#718352]" />
-                          <p className="mt-4 font-serif text-2xl font-semibold text-[#263624]">
-                            {virtualTour.title}
-                          </p>
-                          <p className="mt-2 max-w-xl text-sm leading-6 text-[#5b6557]">
-                            {virtualTour.description}
-                          </p>
-                        </div>
-                      )}
+                      {(() => {
+                        const media = parseVideoMedia(virtualTour.url);
+                        if (media.type === "video") {
+                          return (
+                            <div className="mt-5 overflow-hidden rounded-2xl border border-[#e6e8df] bg-black">
+                              <video
+                                src={media.src}
+                                controls
+                                playsInline
+                                className="h-[280px] w-full object-contain sm:h-[420px]"
+                              />
+                            </div>
+                          );
+                        }
+                        if (media.type === "iframe" && media.src) {
+                          return (
+                            <div className="mt-5 overflow-hidden rounded-2xl border border-[#e6e8df]">
+                              <iframe
+                                title={virtualTour.title}
+                                src={media.src}
+                                className="h-[280px] w-full sm:h-[420px]"
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                              />
+                            </div>
+                          );
+                        }
+                        return (
+                          <div className="mt-5 flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#cfd6c3] bg-[#fbfaf7] px-6 text-center">
+                            <FiPlayCircle className="h-12 w-12 text-[#718352]" />
+                            <p className="mt-4 font-serif text-2xl font-semibold text-[#263624]">
+                              {virtualTour.title}
+                            </p>
+                            <p className="mt-2 max-w-xl text-sm leading-6 text-[#5b6557]">
+                              {virtualTour.description}
+                            </p>
+                          </div>
+                        );
+                      })()}
                     </div>
                   ) : null}
 

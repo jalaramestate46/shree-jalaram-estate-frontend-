@@ -57,8 +57,11 @@ export default function AboutStorySection({ story, isLoading = false }) {
             <div className="relative overflow-hidden rounded-[1.75rem] border border-[#e3e7da] bg-[#eef1e7] p-3 shadow-inner sm:p-3.5">
               <div className="relative overflow-hidden rounded-[1.3rem]">
                 <img
-                  src={story.heroImage}
+                  src={story.heroImage || "/projects/parivaar-bungalows.jpeg"}
                   alt={story.heroImageAlt}
+                  onError={(e) => {
+                    e.currentTarget.src = "/projects/parivaar-bungalows.jpeg";
+                  }}
                   className="h-[340px] w-full object-cover transition duration-700 hover:scale-[1.03] sm:h-[440px]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#162115]/60 via-transparent to-[#162115]/10" />

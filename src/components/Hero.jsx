@@ -111,6 +111,9 @@ export default function HeroSection({ homeStory }) {
                 src={heroImage}
                 alt="Featured Shree Jalaram property in Surat"
                 fetchPriority="high"
+                onError={(e) => {
+                  e.currentTarget.src = "/house.png";
+                }}
                 className="h-[320px] w-full object-cover sm:h-[430px] lg:h-[470px]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#101b20]/90 via-[#101b20]/15 to-[#101b20]/10" />
