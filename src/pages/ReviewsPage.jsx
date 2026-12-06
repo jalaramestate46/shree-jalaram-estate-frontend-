@@ -53,7 +53,7 @@ export default function ReviewsPage() {
           aria-hidden="true"
           className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10"
         />
-        <div className="page-container relative z-10 max-w-6xl">
+        <div className="page-container relative z-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b8ce79]" />
             Client Voices · Surat
@@ -69,7 +69,7 @@ export default function ReviewsPage() {
         </div>
       </section>
 
-      <div className="page-container max-w-6xl space-y-12 pt-12">
+      <div className="page-container space-y-12 pt-12 sm:space-y-16 sm:pt-16">
         <ReviewsCarousel reviews={reviews} isLoading={loading} />
         <ReviewForm onReviewSubmit={handleReviewSubmit} />
       </div>

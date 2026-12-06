@@ -105,7 +105,7 @@ export default function PrecedentialProperty() {
         </div>
       </section>
 
-      <div className="page-container pt-10">
+      <div className="page-container pt-12 sm:pt-16">
         {errorMessage && (
           <div className="mb-6">
             <Alert message={errorMessage} />

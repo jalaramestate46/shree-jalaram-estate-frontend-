@@ -279,7 +279,7 @@ export default function SearchPage() {
         </div>
       </section>
 
-      <main className="page-container pt-10">
+      <main className="page-container pt-12 sm:pt-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
           <div className="lg:hidden">
             <button
@@ -293,7 +293,7 @@ export default function SearchPage() {
           </div>
 
           <aside
-            className={`rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] lg:sticky lg:top-24 lg:w-80 lg:shrink-0 ${
+            className={`rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] lg:sticky lg:top-28 lg:w-80 lg:shrink-0 ${
               showFilters ? "block" : "hidden lg:block"
             }`}
           >

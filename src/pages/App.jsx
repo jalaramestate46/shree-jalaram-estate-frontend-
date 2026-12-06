@@ -114,14 +114,14 @@ const HomePage = () => {
     <div className="min-h-screen bg-[#f7f6f1]">
       <HeroSection homeStory={homeStory} />
 
-      <section className="py-10 sm:py-14 lg:py-16">
+      <section className="py-16 sm:py-20">
         <AboutStorySection story={aboutStory} isLoading={aboutLoading} />
       </section>
 
       <ProjectsCategorySection />
 
       {/* Advisory Pillars */}
-      <section className="bg-white py-16 sm:py-20 border-y border-[#e6e8df]">
+      <section className="border-y border-[#e6e8df] bg-white py-16 sm:py-20">
         <div className="page-container">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -172,7 +172,7 @@ const HomePage = () => {
       </section>
 
       {/* Client Voices Preview */}
-      <section className="page-container py-14 sm:py-16">
+      <section className="page-container py-16 sm:py-20">
         <ReviewsCarousel reviews={reviews} isLoading={reviewsLoading} />
       </section>
     </div>

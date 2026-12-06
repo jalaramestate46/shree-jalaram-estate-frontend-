@@ -155,7 +155,7 @@ const AboutUs = () => {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] pb-20">
+    <main className="min-h-screen bg-[#f7f6f1]">
       {/* Architectural Agency Hero */}
       <section className="relative isolate overflow-hidden bg-[#1e2c1d]">
         <div
@@ -224,9 +224,9 @@ const AboutUs = () => {
         </div>
       </section>
 
-      <div className="space-y-14 pt-12 sm:space-y-20 sm:pt-16">
+      <div className="space-y-16 py-16 sm:space-y-20 sm:py-20">
         {/* Closer Introduction */}
-        <section className="page-container max-w-7xl">
+        <section className="page-container">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#718352]">
@@ -331,7 +331,7 @@ const AboutUs = () => {
         <AboutStorySection story={aboutStory} isLoading={aboutLoading} />
 
         {/* Our Specialization - Architectural 3x2 Showcase */}
-        <section className="page-container max-w-7xl">
+        <section className="page-container">
           <div className="relative overflow-hidden rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_24px_70px_rgba(38,54,36,0.06)] sm:p-9 lg:p-12">
             <div
               aria-hidden="true"
@@ -430,7 +430,7 @@ const AboutUs = () => {
         </section>
 
         {/* Client Voices Carousel */}
-        <section className="page-container max-w-7xl">
+        <section className="page-container">
           <ReviewsCarousel reviews={reviews} isLoading={reviewsLoading} />
         </section>
       </div>

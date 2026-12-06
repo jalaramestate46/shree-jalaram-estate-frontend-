@@ -369,7 +369,7 @@ export default function PropertyDetailsPage() {
                 </div>
               </div>
 
-              <aside className="h-fit rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-7 lg:sticky lg:top-24">
+              <aside className="h-fit rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-7 lg:sticky lg:top-28">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
                   Advisor Desk
                 </p>

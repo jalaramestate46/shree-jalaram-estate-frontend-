@@ -165,85 +165,85 @@ export default function ProjectsSection() {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#f7f6f1] pb-16 sm:pb-24">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[34rem] bg-[#263624]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -right-32 top-12 h-80 w-80 rounded-full border border-white/10 sm:right-8 sm:h-[30rem] sm:w-[30rem]"
-      />
+    <div className="min-h-screen bg-[#f7f6f1] pb-16 sm:pb-20">
+      <section className="relative isolate overflow-hidden bg-[#1e2c1d] py-14 text-white sm:py-20">
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 top-8 h-80 w-80 rounded-full border border-white/10 sm:right-8 sm:h-[30rem] sm:w-[30rem]"
+        />
 
-      <div className="page-container relative z-10 pt-12 sm:pt-16 lg:pt-20">
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#b8ce79]" />
-              Thoughtfully built in Surat
-            </span>
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Find a place
-              <br />
-              <span className="font-serif italic text-[#c7d99a]">to call your own.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/70 sm:text-lg">
-              Explore considered communities, quality homes and promising
-              addresses, brought together by local property experts you can trust.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-white/80">
-              <span>
-                <strong className="mr-2 text-xl font-semibold text-white">
-                  {projectList.length}
-                </strong>
-                featured projects
+        <div className="page-container relative z-10">
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#b8ce79]" />
+                Thoughtfully built in Surat
               </span>
-              <span className="hidden h-5 w-px bg-white/20 sm:block" />
-              <span className="inline-flex items-center gap-2">
-                <FiMapPin className="text-[#c7d99a]" />
-                Surat, Gujarat
-              </span>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[540px] pb-8 pl-4 sm:pl-8">
-            <div className="relative h-[260px] overflow-hidden rounded-[2rem] shadow-2xl shadow-black/25 sm:h-[330px]">
-              <img
-                src={parivaarImage}
-                alt="Thoughtfully planned homes in Surat"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#182217]/75 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 text-white">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/75">
-                  Spaces with purpose
-                </p>
-                <p className="mt-1 text-xl font-semibold">A better way to belong.</p>
+              <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Find a place
+                <br />
+                <span className="font-serif italic text-[#c7d99a]">to call your own.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
+                Explore considered communities, quality homes and promising
+                addresses, brought together by local property experts you can trust.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-white/80">
+                <span>
+                  <strong className="mr-2 text-xl font-semibold text-white">
+                    {projectList.length}
+                  </strong>
+                  featured projects
+                </span>
+                <span className="hidden h-5 w-px bg-white/20 sm:block" />
+                <span className="inline-flex items-center gap-2">
+                  <FiMapPin className="text-[#c7d99a]" />
+                  Surat, Gujarat
+                </span>
               </div>
             </div>
-            <div className="absolute -bottom-1 right-0 w-36 overflow-hidden rounded-2xl border-4 border-[#f7f6f1] shadow-xl sm:right-2 sm:w-48">
-              <img
-                src={vaikunthHomesImage}
-                alt="Vaikunth Homes project"
-                className="h-24 w-full object-cover sm:h-32"
-              />
-              <div className="bg-white px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#738454]">
-                  Featured
-                </p>
-                <p className="truncate text-xs font-semibold text-[#263624]">
-                  Vaikunth Homes
-                </p>
+
+            <div className="relative mx-auto w-full max-w-[540px] pb-8 pl-4 sm:pl-8">
+              <div className="relative h-[260px] overflow-hidden rounded-[2rem] shadow-2xl shadow-black/25 sm:h-[330px]">
+                <img
+                  src={parivaarImage}
+                  alt="Thoughtfully planned homes in Surat"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#182217]/75 via-transparent to-transparent" />
+                <div className="absolute bottom-6 left-6 text-white">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/75">
+                    Spaces with purpose
+                  </p>
+                  <p className="mt-1 text-xl font-semibold">A better way to belong.</p>
+                </div>
               </div>
-            </div>
-            <div className="absolute -left-1 bottom-14 rounded-2xl border border-white/60 bg-white/95 px-4 py-3 shadow-xl sm:-left-3">
-              <p className="text-xs font-medium text-slate-500">Find your next</p>
-              <p className="text-sm font-semibold text-[#263624]">chapter here</p>
+              <div className="absolute -bottom-1 right-0 w-36 overflow-hidden rounded-2xl border-4 border-[#1e2c1d] shadow-xl sm:right-2 sm:w-48">
+                <img
+                  src={vaikunthHomesImage}
+                  alt="Vaikunth Homes project"
+                  className="h-24 w-full object-cover sm:h-32"
+                />
+                <div className="bg-white px-3 py-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#738454]">
+                    Featured
+                  </p>
+                  <p className="truncate text-xs font-semibold text-[#263624]">
+                    Vaikunth Homes
+                  </p>
+                </div>
+              </div>
+              <div className="absolute -left-1 bottom-14 rounded-2xl border border-white/60 bg-white/95 px-4 py-3 shadow-xl sm:-left-3">
+                <p className="text-xs font-medium text-slate-500">Find your next</p>
+                <p className="text-sm font-semibold text-[#263624]">chapter here</p>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="mt-16 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+      <div className="page-container pt-12 sm:pt-16">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
           <aside className="rounded-3xl border border-[#e8e9e1] bg-white p-6 shadow-[0_18px_50px_rgba(37,49,32,0.08)] lg:sticky lg:top-28 lg:w-[280px] lg:shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -328,7 +328,7 @@ export default function ProjectsSection() {
             </div>
           </aside>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
@@ -459,6 +459,6 @@ export default function ProjectsSection() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

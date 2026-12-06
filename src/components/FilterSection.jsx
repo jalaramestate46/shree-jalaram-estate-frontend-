@@ -55,7 +55,7 @@ const FilterSection = ({
   };
 
   return (
-    <aside className="w-full rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-sm lg:sticky lg:top-24">
+    <aside className="w-full rounded-3xl border border-[#e6e8df] bg-white p-6 shadow-sm lg:sticky lg:top-28">
       <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#718352]">
         Refine Search
       </p>

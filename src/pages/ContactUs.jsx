@@ -139,7 +139,7 @@ const ContactUs = () => {
           aria-hidden="true"
           className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10"
         />
-        <div className="page-container relative z-10 max-w-6xl">
+        <div className="page-container relative z-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#d9e3c2]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#b8ce79]" />
             Contact Us · Adajan, Surat
@@ -156,7 +156,7 @@ const ContactUs = () => {
         </div>
       </section>
 
-      <div className="page-container max-w-6xl pt-12">
+      <div className="page-container pt-12 sm:pt-16">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]">
           {/* Contact Information Column */}
           <div className="flex flex-col justify-between gap-6 rounded-[2rem] bg-[#263624] p-7 text-white shadow-[0_24px_65px_rgba(38,54,36,0.14)] sm:p-9">

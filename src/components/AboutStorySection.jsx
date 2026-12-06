@@ -61,30 +61,30 @@ export default function AboutStorySection({ story, isLoading = false }) {
                   alt={story.heroImageAlt}
                   className="h-[340px] w-full object-cover transition duration-700 hover:scale-[1.03] sm:h-[440px]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#162115]/55 via-transparent to-[#162115]/10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#162115]/60 via-transparent to-[#162115]/10" />
 
                 <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#182419]/75 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#a6c85c]" />
                   Since 2007 · Surat
                 </span>
-              </div>
-            </div>
 
-            <div className="absolute -bottom-3 left-5 right-5 flex items-center justify-between gap-4 rounded-2xl border border-[#e6e8df] bg-white/95 px-5 py-4 shadow-xl shadow-[#263624]/10 backdrop-blur-md sm:bottom-6 sm:left-7 sm:right-auto sm:max-w-[275px]">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718352]">
-                  Rooted in Surat
-                </p>
-                <p className="mt-1 font-serif text-2xl font-semibold leading-none text-[#263624]">
-                  {story.stats?.[1]?.value || "14+ Years"}
-                </p>
-                <p className="mt-1.5 text-xs text-[#5b6557]">
-                  of trusted local advisory
-                </p>
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-2xl border border-white/75 bg-white/95 px-5 py-3.5 shadow-xl shadow-[#263624]/15 backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[275px]">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718352]">
+                      Rooted in Surat
+                    </p>
+                    <p className="mt-1 font-serif text-2xl font-semibold leading-none text-[#263624]">
+                      {story.stats?.[1]?.value || "14+ Years"}
+                    </p>
+                    <p className="mt-1.5 text-xs text-[#5b6557]">
+                      of trusted local advisory
+                    </p>
+                  </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef2e6] text-[#354632]">
+                    <FiCheckCircle className="h-5 w-5" />
+                  </span>
+                </div>
               </div>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef2e6] text-[#354632]">
-                <FiCheckCircle className="h-5 w-5" />
-              </span>
             </div>
           </div>
 

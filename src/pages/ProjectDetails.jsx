@@ -741,7 +741,7 @@ export default function ProjectDetails() {
                 </div>
               </div>
 
-              <aside className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-8 xl:sticky xl:top-24 xl:self-start">
+              <aside className="rounded-[2rem] border border-[#e6e8df] bg-white p-6 shadow-[0_18px_50px_rgba(38,54,36,0.06)] sm:p-8 xl:sticky xl:top-28 xl:self-start">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#718352]">
                   {contactCard.developedByLabel}
                 </p>

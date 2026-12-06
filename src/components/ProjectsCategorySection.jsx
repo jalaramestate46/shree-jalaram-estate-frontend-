@@ -121,7 +121,7 @@ export default function ProjectsCategorySection() {
   }, [featuredProjects, loading]);
 
   return (
-    <section className="bg-[#f7f6f1] py-14 sm:py-20">
+    <section className="border-t border-[#e6e8df] bg-[#fbfaf7] py-16 sm:py-20">
       <div className="page-container">
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">

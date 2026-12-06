@@ -207,14 +207,15 @@ export default function PropertyCardItem({ property, favorites }) {
           </div>
         )}
 
-        <Link
-          to={buildPropertyPath(property)}
-          className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#354632] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#263624]"
-          style={{ marginTop: "1rem" }}
-        >
-          View Details
-          <FiArrowUpRight className="h-4 w-4" />
-        </Link>
+        <div className="mt-auto pt-4">
+          <Link
+            to={buildPropertyPath(property)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#354632] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#263624]"
+          >
+            View Details
+            <FiArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </article>
   );
