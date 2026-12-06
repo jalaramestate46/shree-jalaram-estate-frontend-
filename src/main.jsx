@@ -23,7 +23,14 @@ const app = (
       </PersistGate>
     </Provider>
 
-    <ToastContainer position="top-center" theme="colored" />
+    <ToastContainer
+      position="bottom-left"
+      autoClose={3500}
+      newestOnTop
+      closeOnClick
+      pauseOnHover
+      theme="colored"
+    />
   </StrictMode>
 );
 

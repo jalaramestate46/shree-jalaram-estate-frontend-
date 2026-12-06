@@ -3,28 +3,43 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
 import ErrorPage from "./pages/ErrorPage";
 import MasterLayout from "./layouts/MasterLayout";
 
-const App = lazy(() => import("./pages/App"));
-const AboutUs = lazy(() => import("./pages/AboutUs"));
-const PropertyDetails = lazy(() => import("./pages/PropertyDetails"));
-const SearchPage = lazy(() => import("./pages/SearchPage"));
-const ContactUs = lazy(() => import("./pages/ContactUs"));
-const PrecedentialProperty = lazy(() => import("./pages/PrecedentialProperty"));
-const ProjectsSection = lazy(() => import("./pages/ProjectsSection"));
-const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
-const ReviewsPage = lazy(() => import("./pages/ReviewsPage"));
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    try {
+      return await importer();
+    } catch (error) {
+      const reloadKey = "sj-chunk-reloaded";
+      if (!sessionStorage.getItem(reloadKey)) {
+        sessionStorage.setItem(reloadKey, "1");
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(reloadKey);
+      throw error;
+    }
+  });
+}
+
+const App = lazyWithRetry(() => import("./pages/App"));
+const AboutUs = lazyWithRetry(() => import("./pages/AboutUs"));
+const PropertyDetails = lazyWithRetry(() => import("./pages/PropertyDetails"));
+const SearchPage = lazyWithRetry(() => import("./pages/SearchPage"));
+const ContactUs = lazyWithRetry(() => import("./pages/ContactUs"));
+const PrecedentialProperty = lazyWithRetry(() => import("./pages/PrecedentialProperty"));
+const ProjectsSection = lazyWithRetry(() => import("./pages/ProjectsSection"));
+const ProjectDetails = lazyWithRetry(() => import("./pages/ProjectDetails"));
+const ReviewsPage = lazyWithRetry(() => import("./pages/ReviewsPage"));
 
 // Auth & Member Pages
-const LoginPage = lazy(() => import("./pages/LoginPage").then(m => ({ default: m.LoginPage })));
-const SignupPage = lazy(() => import("./pages/SignupPage").then(m => ({ default: m.SignupPage })));
-const UserDashboard = lazy(() => import("./pages/UserDashBoardPage"));
-const ProtectedPage = lazy(() => import("./pages/ProtectedPage"));
-
-
+const LoginPage = lazyWithRetry(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const SignupPage = lazyWithRetry(() => import("./pages/SignupPage").then((m) => ({ default: m.SignupPage })));
+const UserDashboard = lazyWithRetry(() => import("./pages/UserDashBoardPage"));
+const ProtectedPage = lazyWithRetry(() => import("./pages/ProtectedPage"));
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-primary" />
+    <div className="flex min-h-[45vh] items-center justify-center bg-[#f7f6f1]">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#dce0d5] border-t-[#354632]" />
     </div>
   );
 }
@@ -34,7 +49,6 @@ function withSuspense(element) {
 }
 
 const router = createBrowserRouter([
-  // Main Site Layout
   {
     path: "/",
     element: <MasterLayout />,
@@ -81,7 +95,6 @@ const router = createBrowserRouter([
         path: "/reviews",
         element: withSuspense(<ReviewsPage />),
       },
-      // Auth routes inside Master Layout
       {
         path: "/login",
         element: withSuspense(<LoginPage />),
@@ -90,25 +103,26 @@ const router = createBrowserRouter([
         path: "/signup",
         element: withSuspense(<SignupPage />),
       },
-      // Protected User Dashboard Route
       {
         path: "/dashboard",
-        element: <Suspense fallback={<RouteFallback />}><ProtectedPage /></Suspense>,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <ProtectedPage />
+          </Suspense>
+        ),
         children: [
           {
             index: true,
             element: withSuspense(<UserDashboard />),
-          }
-        ]
-      }
+          },
+        ],
+      },
     ],
   },
-
-  // Catch All 404 Redirect to home
   {
     path: "*",
     element: <Navigate to="/" replace />,
-  }
+  },
 ]);
 
 export default function RouteList() {

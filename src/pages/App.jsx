@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiAward, FiCompass, FiFileText, FiShield } from "react-icons/fi";
 import HeroSection from "../components/Hero";
@@ -48,65 +48,76 @@ const HomePage = () => {
   const [aboutLoading, setAboutLoading] = useState(true);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
-  const didInitFetch = useRef(false);
-
-  const fetchHomeStory = async () => {
-    try {
-      const response = await homeService.getStory();
-      const payload = response?.data;
-      const hasRenderableHome = payload && typeof payload === "object";
-      setHomeStory(hasRenderableHome ? payload : null);
-    } catch {
-      setHomeStory(null);
-    }
-  };
-
-  const fetchAboutStory = async () => {
-    try {
-      setAboutLoading(true);
-      const response = await aboutService.getStory();
-      const payload = response?.data;
-      const hasRenderableStory =
-        payload &&
-        typeof payload === "object" &&
-        typeof payload.title === "string" &&
-        typeof payload.heroImage === "string";
-
-      setAboutStory(hasRenderableStory ? payload : aboutStoryContent);
-    } catch (error) {
-      setAboutStory(aboutStoryContent);
-      console.warn("Using fallback About content:", error);
-    } finally {
-      setAboutLoading(false);
-    }
-  };
-
-  const fetchReviews = async () => {
-    try {
-      setReviewsLoading(true);
-      const response = await reviewsService.getReviews();
-      const list = response?.data ?? response;
-      setReviews(Array.isArray(list) && list.length ? list : userReviewsData);
-    } catch {
-      setReviews(userReviewsData);
-    } finally {
-      setReviewsLoading(false);
-    }
-  };
 
   useEffect(() => {
-    if (didInitFetch.current) {
-      return;
-    }
+    let isMounted = true;
 
-    didInitFetch.current = true;
-    fetchAboutStory();
-    fetchHomeStory();
-    fetchReviews();
+    const loadHomeData = async () => {
+      try {
+        const response = await homeService.getStory();
+        const payload = response?.data;
+        const hasRenderableHome = payload && typeof payload === "object";
+        if (isMounted) {
+          setHomeStory(hasRenderableHome ? payload : null);
+        }
+      } catch {
+        if (isMounted) {
+          setHomeStory(null);
+        }
+      }
+    };
+
+    const loadAboutData = async () => {
+      try {
+        setAboutLoading(true);
+        const response = await aboutService.getStory();
+        const payload = response?.data;
+        const hasRenderableStory =
+          payload &&
+          typeof payload === "object" &&
+          typeof payload.title === "string" &&
+          typeof payload.heroImage === "string";
+
+        if (isMounted) {
+          setAboutStory(hasRenderableStory ? payload : aboutStoryContent);
+        }
+      } catch (error) {
+        if (isMounted) {
+          setAboutStory(aboutStoryContent);
+        }
+        console.warn("Using fallback About content:", error);
+      } finally {
+        if (isMounted) {
+          setAboutLoading(false);
+        }
+      }
+    };
+
+    const loadReviewsData = async () => {
+      try {
+        setReviewsLoading(true);
+        const response = await reviewsService.getReviews();
+        const list = response?.data ?? response;
+        if (isMounted) {
+          setReviews(Array.isArray(list) && list.length ? list : userReviewsData);
+        }
+      } catch {
+        if (isMounted) {
+          setReviews(userReviewsData);
+        }
+      } finally {
+        if (isMounted) {
+          setReviewsLoading(false);
+        }
+      }
+    };
+
+    loadAboutData();
+    loadHomeData();
+    loadReviewsData();
 
     return () => {
-      setAboutStory(null);
-      setHomeStory(null);
+      isMounted = false;
     };
   }, []);
 

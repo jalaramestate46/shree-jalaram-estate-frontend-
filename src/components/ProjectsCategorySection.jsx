@@ -50,15 +50,10 @@ export default function ProjectsCategorySection() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [visibleCards, setVisibleCards] = useState({});
-  const didInitFetch = useRef(false);
   const cardRefs = useRef({});
 
   useEffect(() => {
-    if (didInitFetch.current) {
-      return;
-    }
-
-    didInitFetch.current = true;
+    let isMounted = true;
 
     const fetchProjects = async () => {
       setLoading(true);
@@ -67,18 +62,24 @@ export default function ProjectsCategorySection() {
         const response = await projectService.fetchAll();
         const projectList = ensureArray(response);
 
-        setProjects(projectList.length ? projectList : fallbackProjects);
+        if (isMounted) {
+          setProjects(projectList.length ? projectList : fallbackProjects);
+        }
       } catch {
-        setProjects(fallbackProjects);
+        if (isMounted) {
+          setProjects(fallbackProjects);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProjects();
 
     return () => {
-      setProjects([]);
+      isMounted = false;
     };
   }, []);
 
