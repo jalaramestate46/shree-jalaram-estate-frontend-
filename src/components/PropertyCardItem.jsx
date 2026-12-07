@@ -1,5 +1,5 @@
 import { propertyService } from "@/service/propertyService";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaBath, FaBed, FaImage, FaRulerCombined } from "react-icons/fa";
 import { FiArrowUpRight, FiHeart, FiMapPin } from "react-icons/fi";
 import { useSelector } from "react-redux";
@@ -54,16 +54,25 @@ const getPropertyCardImage = (property) => {
 
 export default function PropertyCardItem({ property, favorites }) {
   const { user } = useSelector((state) => state.auth);
-  const [favorite, setFavorite] = useState(property?.favorite || false);
+  const [favorite, setFavorite] = useState(Boolean(property?.favorite));
+
+  useEffect(() => {
+    setFavorite(Boolean(property?.favorite));
+  }, [property?.favorite]);
 
   const addToFavorite = async (propertyID) => {
+    if (!user) {
+      toast.info("Please sign in to save properties.");
+      return;
+    }
     try {
       const response = await propertyService.favoriteProperty(propertyID);
+      const nextFav =
+        typeof response?.isFavorite === "boolean" ? response.isFavorite : !favorite;
+      setFavorite(nextFav);
       toast.success(response?.message || "Updated favorites!");
-      setFavorite(!favorite);
-    } catch {
-      toast.error("Unable to update favorite");
-      setFavorite(false);
+    } catch (error) {
+      toast.error(error?.message || "Unable to update favorite");
     }
   };
 

@@ -1,17 +1,19 @@
 import { authService } from '@/service/authService';
+import { setUser } from '@/redux/slices/authSlice';
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import Input from '../forms/Input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateUserSchema } from '@/schema/auth.schema';
 import Alert from '../Alert';
-// import Alert from '../Alert';
 
 export default function ProfileEdit() {
 
-    const { user } = useSelector((state) => state.auth);
+    const dispatch = useDispatch();
+    const { user, accessToken, refreshToken } = useSelector((state) => state.auth);
     const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
     const { handleSubmit, formState: { errors }, register } = useForm({
         defaultValues: {
@@ -25,14 +27,17 @@ export default function ProfileEdit() {
 
 
     const updateData = async (data) => {
+        setSuccessMessage("");
+        setErrorMessage("");
         try {
             const response = await authService.updateUser(user._id, data);
-
-            setSuccessMessage(response.message);
+            if (response?.data) {
+                dispatch(setUser({ user: response.data, accessToken, refreshToken }));
+            }
+            setSuccessMessage(response.message || "Profile updated successfully.");
 
         } catch (error) {
-            console.log(error);
-
+            setErrorMessage(error?.message || "Unable to update profile.");
         }
     }
 
@@ -41,6 +46,7 @@ export default function ProfileEdit() {
             <h3 className="text-lg font-semibold text-gray-800 mb-6">Account Information</h3>
 
             {successMessage && <Alert variant="success" message={successMessage} />}
+            {errorMessage && <Alert variant="error" message={errorMessage} />}
 
             <form onSubmit={handleSubmit(updateData)} className="space-y-6">
 
@@ -118,7 +124,6 @@ export default function ProfileEdit() {
                         type="tel"
                         id="phone"
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        readOnly
                     />
                     {errors.mobile && (
                         <p className="text-red-600 text-xs my-1">

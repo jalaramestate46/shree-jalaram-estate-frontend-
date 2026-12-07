@@ -1,4 +1,6 @@
 import axios from "axios";
+import { store } from "@/redux/store";
+import { getAccessToken } from "@/redux/slices/authSlice";
 
 export const PRODUCTION_BACKEND_API = "https://backend-jalaram.vercel.app/api";
 
@@ -30,6 +32,14 @@ export const BACKEND_API = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 60 * 1000,
+});
+
+BACKEND_API.interceptors.request.use((config) => {
+  const token = getAccessToken(store.getState());
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 BACKEND_API.interceptors.response.use(

@@ -43,7 +43,7 @@ export default function SearchPage() {
   const [searchError, setSearchError] = useState("");
   const hasLoadedRef = useRef(false);
 
-  const title = searchParams.get("q") || "";
+  const title = searchParams.get("q") || searchParams.get("location") || "";
 
   const transactionTypeOptions = useMemo(() => {
     return Array.isArray(searchSettings.transactionTypeOptions) && searchSettings.transactionTypeOptions.length

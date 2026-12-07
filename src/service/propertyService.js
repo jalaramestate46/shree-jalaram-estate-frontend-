@@ -2,7 +2,7 @@ import axios from "axios";
 import { authService } from "./authService";
 import { API_BASE_URL, PRODUCTION_BACKEND_API } from "@/utils/api";
 import { store } from "@/redux/store";
-import { resetUser } from "../redux/slices/authSlice";
+import { getAccessToken, resetUser } from "../redux/slices/authSlice";
 
 class PropertyService {
 
@@ -11,6 +11,14 @@ class PropertyService {
             baseURL: API_BASE_URL,
             withCredentials: true,
             timeout: 60 * 1000,
+        });
+
+        this.client.interceptors.request.use((config) => {
+            const token = getAccessToken(store.getState());
+            if (token && !config.headers.Authorization) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+            return config;
         });
 
         this.client.interceptors.response.use(function (response) {

@@ -4,8 +4,9 @@ import FavoritePropertyCard from '@/components/cards/FavoritePropertyCard';
 import ProfileEdit from '@/components/dashboard/ProfileEdit';
 import { BACKEND_API } from '@/utils/api';
 import { useEffect, useState } from 'react';
-import { FiUser, FiHeart, FiBell, FiSettings, FiMessageSquare } from 'react-icons/fi';
+import { FiHeart, FiSettings } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 
 export default function UserDashboard() {
     const [activeTab, setActiveTab] = useState('properties');
@@ -55,13 +56,13 @@ export default function UserDashboard() {
                     {/* Sidebar */}
                     <div className="lg:w-64 bg-white rounded-xl shadow-sm p-6">
                         <div className="flex items-center gap-4 mb-8">
-                            <Avatar size="md" alt={user.fullName} src={user.avatar} />
+                            <Avatar size="md" alt={user?.fullName || "User"} src={user?.avatar} />
                             <div>
                                 <p className="font-medium text-gray-800">
-                                    {user.fullName}
+                                    {user?.fullName}
                                 </p>
                                 <small className="text-xs">
-                                    {user.username}
+                                    {user?.username}
                                 </small>
                             </div>
                         </div>
@@ -104,23 +105,38 @@ export default function UserDashboard() {
                                         Saved Properties ({savedProperties.length})
                                     </h3>
 
-                                    {loading ?
+                                    {loading ? (
                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                            {Array.from(new Array(6)).map((_, i) => <FavoritePropertyCard />)} </div>
-                                        : savedProperties.length > 0 ? (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                                {savedProperties.map((property, i) => (
-                                                    <FavoritePropertyCard key={i} loading={false} property={property} />
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-8">
-                                                <p className="text-gray-600">You haven't saved any properties yet.</p>
-                                                <button className="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300">
-                                                    Browse Properties
-                                                </button>
-                                            </div>
-                                        )}
+                                            {Array.from(new Array(6)).map((_, i) => (
+                                                <FavoritePropertyCard key={i} />
+                                            ))}
+                                        </div>
+                                    ) : savedProperties.length > 0 ? (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                            {savedProperties.map((property) => (
+                                                <FavoritePropertyCard
+                                                    key={property._id}
+                                                    loading={false}
+                                                    property={property}
+                                                    onRemove={(removedId) =>
+                                                        setSavedProperties((prev) =>
+                                                            prev.filter((item) => item._id !== removedId)
+                                                        )
+                                                    }
+                                                />
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className="text-center py-8">
+                                            <p className="text-gray-600">You haven&apos;t saved any properties yet.</p>
+                                            <Link
+                                                to="/search"
+                                                className="mt-4 inline-block bg-[#354632] text-white px-6 py-2 rounded-lg hover:bg-[#263624] transition duration-300"
+                                            >
+                                                Browse Properties
+                                            </Link>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}

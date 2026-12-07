@@ -1,4 +1,4 @@
-import { getRefreshToken, resetUser, setAccessToken, setRefreshToken } from "@/redux/slices/authSlice";
+import { getAccessToken, getRefreshToken, resetUser, setAccessToken, setRefreshToken } from "@/redux/slices/authSlice";
 import { store } from "@/redux/store";
 import { API_BASE_URL } from "@/utils/api";
 import axios from "axios";
@@ -10,6 +10,14 @@ class AuthService {
       baseURL: API_BASE_URL,
       withCredentials: true,
       timeout: 60 * 1000,
+    });
+
+    this.client.interceptors.request.use((config) => {
+      const token = getAccessToken(store.getState());
+      if (token && !config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
     });
 
     this.client.interceptors.response.use(function (response) {
@@ -165,8 +173,15 @@ class AuthService {
         refreshToken: getRefreshToken(store.getState()),
       })
 
-      store.dispatch(setAccessToken(response.data.accessToken));
-      store.dispatch(setRefreshToken(response.data.refreshToken));
+      const tokenPayload = response?.data?.data || response?.data || {};
+      if (!tokenPayload.accessToken) {
+        throw new Error("Unable to refresh access token.");
+      }
+
+      store.dispatch(setAccessToken(tokenPayload.accessToken));
+      if (tokenPayload.refreshToken) {
+        store.dispatch(setRefreshToken(tokenPayload.refreshToken));
+      }
     } catch (error) {
       store.dispatch(resetUser())
       throw this.#handleError(error);
