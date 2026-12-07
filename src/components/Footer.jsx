@@ -214,6 +214,11 @@ export default function Footer() {
                   Ongoing Developments
                 </Link>
               </li>
+              <li>
+                <Link to="/aboutus#progress-report" className="text-white/70 transition hover:text-white">
+                  2015&ndash;2026 Progress Report
+                </Link>
+              </li>
             </ul>
           </div>
 

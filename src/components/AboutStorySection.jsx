@@ -58,7 +58,7 @@ export default function AboutStorySection({ story, isLoading = false }) {
               <div className="relative overflow-hidden rounded-[1.3rem]">
                 <img
                   src={story.heroImage || "/projects/parivaar-bungalows.jpeg"}
-                  alt={story.heroImageAlt}
+                  alt={story.heroImageAlt || story.title || "Shree Jalaram Estate Agency in Surat"}
                   onError={(e) => {
                     e.currentTarget.src = "/projects/parivaar-bungalows.jpeg";
                   }}

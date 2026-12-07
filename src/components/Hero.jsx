@@ -109,7 +109,7 @@ export default function HeroSection({ homeStory }) {
             <div className="relative overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem]">
               <img
                 src={heroImage}
-                alt="Featured Shree Jalaram property in Surat"
+                alt={homeStory?.title ? `${homeStory.title} — Shree Jalaram Estate Agency Surat` : "Featured Shree Jalaram real estate property in Surat"}
                 fetchPriority="high"
                 onError={(e) => {
                   e.currentTarget.src = "/house.png";

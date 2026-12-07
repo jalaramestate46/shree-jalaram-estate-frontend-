@@ -6,71 +6,25 @@ import {
   extractPropertyId,
   formatPrice,
   getSiteUrl,
-  stripHtml,
   toAbsoluteUrl,
   truncateMeta,
 } from "@/utils/seo";
+import {
+  HOME_FAQS,
+  ROUTE_SEO_MAP,
+  SITE_INFO,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+} from "@/data/seoCatalog";
 import { API_BASE_URL } from "@/utils/api";
 
 const SITE_URL = getSiteUrl();
-const ORGANIZATION_NAME = "Shree Jalaram Estate Agency";
-const DEFAULT_IMAGE = "/Logo.png";
-const CONTACT_PHONE = "+91-98980-82218";
-const DEFAULT_TITLE = "Shree Jalaram Estate Agency";
-const DEFAULT_DESCRIPTION =
-  "Shree Jalaram Estate Agency helps you find residential and commercial properties, premium projects, and trusted real estate guidance in Surat.";
-
-const routeSeoMap = {
-  "/": {
-    title: "Property Dealer & Real Estate Agency in Surat | Residential & Commercial Properties",
-    description:
-      "Shree Jalaram Estate Agency is the leading property dealer in Surat. Explore premium residential plots, commercial shops, apartments, bungalows & RERA-approved investment options in Adajan, Jahangirabad, and prime areas of Surat.",
-    pageType: "website",
-    priority: "1.0",
-  },
-  "/projects": {
-    title: "New & Upcoming Real Estate Projects in Surat | Shree Jalaram",
-    description:
-      "Discover premium ongoing and completed real estate projects in Surat. Browse RERA-verified residential communities, plotted developments, bungalow designs, and commercial business hubs with site layouts and amenities.",
-    pageType: "collection",
-  },
-  "/aboutus": {
-    title: "About Shree Jalaram Estate Agency | Top Property Advisors in Surat",
-    description:
-      "Since 2007, Shree Jalaram Estate Agency has been a trusted property advisor in Surat. Learn about our 14+ years of expertise in industrial, residential, and commercial land consulting.",
-    pageType: "about",
-  },
-  "/contactus": {
-    title: "Contact Shree Jalaram Estate Agency | Property Consultation Surat",
-    description:
-      "Get in touch with Shree Jalaram Estate Agency for site visits, property bookings, and expert advisory in Surat. Visit our office in Adajan or call +91-98980-82218.",
-    pageType: "contact",
-  },
-  "/search": {
-    title: "Properties for Sale & Rent in Surat | Advanced Search Finder",
-    description:
-      "Use our real estate search tool to find verified residential plots, apartments, offices, and retail shops for buy or rent in Surat's most popular neighborhoods.",
-    pageType: "search",
-  },
-  "/residential": {
-    title: "Residential Properties, Apartments & Plots for Sale in Surat",
-    description:
-      "Browse top-rated residential properties in Surat including affordable flats, premium luxury bungalows, and open residential NA-approved plots in Jahangirabad, Adajan, and Ugat Canal Road.",
-    pageType: "collection",
-  },
-  "/commercial": {
-    title: "Commercial Shops, Offices & Showrooms for Sale & Rent in Surat",
-    description:
-      "Explore prime commercial real estate in Surat. Buy or lease high-visibility retail shops, modern corporate offices, and business showrooms in premium complexes.",
-    pageType: "collection",
-  },
-  "/reviews": {
-    title: "Client Reviews & Testimonials | Shree Jalaram Estate Agency",
-    description:
-      "Read verified customer reviews and investment testimonials from property buyers, landowners, and home purchasers who worked with Shree Jalaram Estate Agency in Surat.",
-    pageType: "collection",
-  },
-};
+const ORGANIZATION_NAME = SITE_INFO.organizationName;
+const DEFAULT_IMAGE = SITE_INFO.defaultImage;
+const DEFAULT_TITLE = SITE_INFO.organizationName;
+const DEFAULT_DESCRIPTION = SITE_INFO.defaultDescription;
 
 function ensureMetaTag(name, attributeName = "name") {
   const selector = `meta[${attributeName}='${name}']`;
@@ -123,39 +77,6 @@ function clearJsonLd(id) {
   }
 }
 
-function createOrganizationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "RealEstateAgent",
-    name: ORGANIZATION_NAME,
-    url: SITE_URL,
-    logo: toAbsoluteUrl(DEFAULT_IMAGE),
-    telephone: CONTACT_PHONE,
-    areaServed: "Surat, Gujarat, India",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "117, Mahalaxmi Square, Near L.P Savani Circle, Adajan",
-      addressLocality: "Surat",
-      addressRegion: "Gujarat",
-      postalCode: "395009",
-      addressCountry: "IN",
-    },
-  };
-}
-
-function createBreadcrumbJsonLd(items) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
-}
-
 function createWebPageJsonLd(meta) {
   return {
     "@context": "https://schema.org",
@@ -165,32 +86,43 @@ function createWebPageJsonLd(meta) {
     url: meta.canonical,
     inLanguage: "en-IN",
     isPartOf: {
-      "@type": "WebSite",
-      name: ORGANIZATION_NAME,
-      url: SITE_URL,
+      "@id": `${SITE_URL}/#website`,
     },
-    primaryImageOfPage: meta.image,
+    about: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: meta.image,
+    },
   };
 }
 
 function createSearchPageMeta(pathname, search) {
   const params = new URLSearchParams(search);
   const query = params.get("q")?.trim() || "";
-  const hasQuery = query.length > 0;
+  const locationQuery = params.get("location")?.trim() || "";
+  const activeTerm = query || locationQuery;
+  const hasFilterParams = Boolean(query || locationQuery || params.toString());
+  const baseRoute = ROUTE_SEO_MAP[pathname];
 
   return {
-    ...routeSeoMap[pathname],
-    title: hasQuery
-      ? `${query} Properties In Surat`
-      : routeSeoMap[pathname].title,
-    description: hasQuery
+    ...baseRoute,
+    title: activeTerm
+      ? `${activeTerm} Properties for Sale & Rent in Surat`
+      : baseRoute.title,
+    description: activeTerm
       ? truncateMeta(
-          `Search results for ${query} properties in Surat with filters for residential, commercial, buy, rent, BHK, and location.`
+          `Browse verified flats, bungalows, NA plots, shops, and commercial spaces in ${activeTerm}, Surat with RERA advisory from ${ORGANIZATION_NAME}.`
         )
-      : routeSeoMap[pathname].description,
+      : baseRoute.description,
+    keywords: activeTerm
+      ? `${activeTerm} properties Surat, flats in ${activeTerm}, plots in ${activeTerm}, ${baseRoute.keywords}`
+      : baseRoute.keywords,
     canonical: `${SITE_URL}${pathname}`,
-    robots: hasQuery ? "noindex,follow" : "index,follow",
+    robots: hasFilterParams ? "noindex,follow" : "index,follow",
     pageType: "search",
+    schemaType: "SearchResultsPage",
   };
 }
 
@@ -221,7 +153,7 @@ async function buildDynamicMeta(pathname) {
 
     const titleParts = [
       property?.title,
-      property?.location ? `in ${property.location}` : "",
+      property?.location ? `in ${property.location}` : "in Surat",
       property?.transactionType ? `for ${property.transactionType}` : "",
     ].filter(Boolean);
     const description = truncateMeta(
@@ -241,14 +173,35 @@ async function buildDynamicMeta(pathname) {
     return {
       title: titleParts.join(" "),
       description: description || DEFAULT_DESCRIPTION,
+      keywords: [
+        property?.title,
+        property?.location,
+        property?.propertyType,
+        property?.subCategory,
+        property?.transactionType ? `${property.transactionType} property Surat` : "",
+        "Shree Jalaram Estate Agency",
+      ]
+        .filter(Boolean)
+        .join(", "),
       canonical: `${SITE_URL}${canonicalPath}`,
       image: toAbsoluteUrl(property?.images?.[0] || DEFAULT_IMAGE),
+      imageAlt: `${property?.title || "Property"} in ${property?.location || "Surat"}`,
       robots: "index,follow",
       pageType: "property",
-      schemaType: "WebPage",
+      schemaType: "RealEstateListing",
       breadcrumbItems: [
-        { name: "Home", url: SITE_URL },
-        { name: "Search", url: `${SITE_URL}/search` },
+        { name: "Home", url: `${SITE_URL}/` },
+        {
+          name:
+            String(property?.propertyType || "").toLowerCase() === "commercial"
+              ? "Commercial"
+              : "Residential",
+          url: `${SITE_URL}/${
+            String(property?.propertyType || "").toLowerCase() === "commercial"
+              ? "commercial"
+              : "residential"
+          }`,
+        },
         { name: property?.title || "Property Details", url: `${SITE_URL}${canonicalPath}` },
       ],
       entity: property,
@@ -275,22 +228,32 @@ async function buildDynamicMeta(pathname) {
         project?.description,
         project?.location,
         project?.address,
-        project?.status === "COMPLETED" ? "Completed project" : "Ongoing project",
+        project?.status === "COMPLETED" ? "Completed RERA project in Surat" : "Ongoing RERA project in Surat",
       ]
         .filter(Boolean)
         .join(". ")
     );
 
     return {
-      title: `${project?.title || "Project"} In ${project?.location || "Surat"}`,
+      title: `${project?.title || "Project"} in ${project?.location || "Surat"}`,
       description: description || DEFAULT_DESCRIPTION,
+      keywords: [
+        project?.title,
+        project?.location,
+        project?.projectType,
+        "RERA project Surat",
+        "Shree Jalaram Estate Agency",
+      ]
+        .filter(Boolean)
+        .join(", "),
       canonical: `${SITE_URL}${canonicalPath}`,
       image: toAbsoluteUrl(project?.images?.[0] || DEFAULT_IMAGE),
+      imageAlt: `${project?.title || "Project"} in ${project?.location || "Surat"}`,
       robots: "index,follow",
       pageType: "project",
-      schemaType: "WebPage",
+      schemaType: "Place",
       breadcrumbItems: [
-        { name: "Home", url: SITE_URL },
+        { name: "Home", url: `${SITE_URL}/` },
         { name: "Projects", url: `${SITE_URL}/projects` },
         { name: project?.title || "Project Details", url: `${SITE_URL}${canonicalPath}` },
       ],
@@ -306,17 +269,19 @@ function getStaticMeta(pathname, search) {
     return createSearchPageMeta(pathname, search);
   }
 
-  const staticMeta = routeSeoMap[pathname];
+  const staticMeta = ROUTE_SEO_MAP[pathname];
 
   if (staticMeta) {
+    const canonicalPath = pathname === "/" ? "/" : pathname;
     return {
       ...staticMeta,
-      canonical: `${SITE_URL}${pathname}`,
+      canonical: `${SITE_URL}${canonicalPath}`,
       robots: "index,follow",
       image: toAbsoluteUrl(DEFAULT_IMAGE),
+      imageAlt: `${ORGANIZATION_NAME} - Real Estate Advisor in Surat`,
       breadcrumbItems: [
-        { name: "Home", url: SITE_URL },
-        ...(pathname === "/" ? [] : [{ name: staticMeta.title, url: `${SITE_URL}${pathname}` }]),
+        { name: "Home", url: `${SITE_URL}/` },
+        ...(pathname === "/" ? [] : [{ name: staticMeta.heading || staticMeta.title, url: `${SITE_URL}${pathname}` }]),
       ],
     };
   }
@@ -324,13 +289,14 @@ function getStaticMeta(pathname, search) {
   return {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
+    keywords: SITE_INFO.defaultKeywords,
     canonical: `${SITE_URL}${pathname}`,
     robots: "noindex,follow",
     image: toAbsoluteUrl(DEFAULT_IMAGE),
+    imageAlt: ORGANIZATION_NAME,
     pageType: "website",
-    breadcrumbItems: [
-      { name: "Home", url: SITE_URL },
-    ],
+    schemaType: "WebPage",
+    breadcrumbItems: [{ name: "Home", url: `${SITE_URL}/` }],
   };
 }
 
@@ -344,7 +310,9 @@ function createPageSpecificJsonLd(meta) {
       name: property?.title,
       description: meta.description,
       url: meta.canonical,
+      datePosted: property?.createdAt || undefined,
       image: property?.images?.map((item) => toAbsoluteUrl(item)) || [meta.image],
+      broker: { "@id": `${SITE_URL}/#organization` },
       address: {
         "@type": "PostalAddress",
         streetAddress: property?.address,
@@ -366,6 +334,7 @@ function createPageSpecificJsonLd(meta) {
             priceCurrency: "INR",
             price: property.price,
             availability: "https://schema.org/InStock",
+            url: meta.canonical,
           }
         : undefined,
     };
@@ -392,27 +361,6 @@ function createPageSpecificJsonLd(meta) {
   }
 
   return createWebPageJsonLd(meta);
-}
-
-function createFaqJsonLd(faqs = []) {
-  const validFaqs = faqs.filter((item) => item?.question && item?.answer);
-
-  if (!validFaqs.length) {
-    return null;
-  }
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: validFaqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: stripHtml(item.answer),
-      },
-    })),
-  };
 }
 
 export default function SeoManager() {
@@ -478,13 +426,28 @@ export default function SeoManager() {
 
   useEffect(() => {
     const fullTitle =
-      meta.title === DEFAULT_TITLE ? DEFAULT_TITLE : `${meta.title} | ${DEFAULT_TITLE}`;
+      meta.title === DEFAULT_TITLE || meta.title?.includes(DEFAULT_TITLE)
+        ? meta.title
+        : `${meta.title} | ${DEFAULT_TITLE}`;
 
     document.title = fullTitle;
 
     ensureMetaTag("description").setAttribute("content", meta.description);
+    ensureMetaTag("keywords").setAttribute("content", meta.keywords || SITE_INFO.defaultKeywords);
+    ensureMetaTag("author").setAttribute("content", ORGANIZATION_NAME);
     ensureMetaTag("robots").setAttribute("content", meta.robots);
     ensureMetaTag("googlebot").setAttribute("content", meta.robots);
+    ensureMetaTag("geo.region").setAttribute("content", "IN-GJ");
+    ensureMetaTag("geo.placename").setAttribute("content", "Surat, Gujarat");
+    ensureMetaTag("geo.position").setAttribute(
+      "content",
+      `${SITE_INFO.geo.latitude};${SITE_INFO.geo.longitude}`
+    );
+    ensureMetaTag("ICBM").setAttribute(
+      "content",
+      `${SITE_INFO.geo.latitude}, ${SITE_INFO.geo.longitude}`
+    );
+
     ensureMetaTag("og:type", "property").setAttribute(
       "content",
       meta.pageType === "article" ? "article" : "website"
@@ -494,7 +457,12 @@ export default function SeoManager() {
     ensureMetaTag("og:description", "property").setAttribute("content", meta.description);
     ensureMetaTag("og:url", "property").setAttribute("content", meta.canonical);
     ensureMetaTag("og:image", "property").setAttribute("content", meta.image);
+    ensureMetaTag("og:image:alt", "property").setAttribute(
+      "content",
+      meta.imageAlt || ORGANIZATION_NAME
+    );
     ensureMetaTag("og:locale", "property").setAttribute("content", "en_IN");
+
     ensureMetaTag("twitter:card").setAttribute("content", "summary_large_image");
     ensureMetaTag("twitter:title").setAttribute("content", fullTitle);
     ensureMetaTag("twitter:description").setAttribute("content", meta.description);
@@ -503,33 +471,28 @@ export default function SeoManager() {
 
     ensureLinkTag("canonical").setAttribute("href", meta.canonical);
 
-    setJsonLd("organization", createOrganizationJsonLd());
+    setJsonLd("organization", buildOrganizationJsonLd(SITE_URL));
     setJsonLd("webpage", createPageSpecificJsonLd({ ...meta, title: fullTitle }));
 
     if (meta.breadcrumbItems?.length > 1) {
-      setJsonLd("breadcrumb", createBreadcrumbJsonLd(meta.breadcrumbItems));
+      setJsonLd("breadcrumb", buildBreadcrumbJsonLd(meta.breadcrumbItems));
     } else {
       clearJsonLd("breadcrumb");
     }
 
     if (location.pathname === "/") {
-      setJsonLd("website", {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: ORGANIZATION_NAME,
-        url: SITE_URL,
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${SITE_URL}/search?q={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
-      });
+      setJsonLd("website", buildWebsiteJsonLd(SITE_URL));
     } else {
       clearJsonLd("website");
     }
 
-    if (meta.pageType === "project") {
-      const faqJsonLd = createFaqJsonLd(meta.entity?.faqs || []);
+    if (location.pathname === "/") {
+      const homeFaqSchema = buildFaqJsonLd(HOME_FAQS);
+      if (homeFaqSchema) {
+        setJsonLd("faq", homeFaqSchema);
+      }
+    } else if (meta.pageType === "project") {
+      const faqJsonLd = buildFaqJsonLd(meta.entity?.faqs || []);
       if (faqJsonLd) {
         setJsonLd("faq", faqJsonLd);
       } else {

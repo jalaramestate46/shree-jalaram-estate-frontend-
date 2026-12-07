@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
 
 Sitemap: https://jalaramestate.com/sitemap.xml

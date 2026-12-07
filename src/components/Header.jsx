@@ -301,7 +301,7 @@ export default function Header() {
               className="flex items-center gap-3"
               onClick={() => setMenuOpen(false)}
             >
-              <img src="/Logo.png" alt="Logo" className="h-10 w-auto object-contain" />
+              <img src="/Logo.png" alt="Shree Jalaram Estate Agency Logo" className="h-10 w-auto object-contain" />
               <div>
                 <h2 className="text-sm font-bold text-[#263624]">Shree Jalaram</h2>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#718352]">

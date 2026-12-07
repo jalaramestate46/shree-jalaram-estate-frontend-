@@ -5,6 +5,7 @@ import HeroSection from "../components/Hero";
 import AboutStorySection from "../components/AboutStorySection";
 import ProjectsCategorySection from "../components/ProjectsCategorySection";
 import ReviewsCarousel from "../components/ReviewsCarousel";
+import LocalSeoSection from "../components/LocalSeoSection";
 import { aboutService } from "../service/aboutService";
 import { homeService } from "../service/homeService";
 import { reviewsService } from "../service/reviewsService";
@@ -181,6 +182,9 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Surat Corridors & Real Estate FAQs */}
+      <LocalSeoSection />
 
       {/* Client Voices Preview */}
       <section className="page-container py-16 sm:py-20">
