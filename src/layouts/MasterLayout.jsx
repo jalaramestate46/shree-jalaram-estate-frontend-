@@ -9,14 +9,26 @@ import SeoManager from "../components/SeoManager";
 export default function MasterLayout() {
   const location = useLocation();
   const path = location.pathname;
+  const hash = location.hash;
   const isAboutPage = path === "/aboutus";
 
   useEffect(() => {
+    if (hash) {
+      const targetId = hash.replace(/^#/, "");
+      const timer = setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+
     window.scrollTo({
       top: 0,
       behavior: "auto",
     });
-  }, [path]);
+  }, [path, hash]);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-[#f7f6f1]">

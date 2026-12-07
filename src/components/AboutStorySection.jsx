@@ -139,10 +139,10 @@ export default function AboutStorySection({ story, isLoading = false }) {
               </button>
 
               <Link
-                to={isAboutPage ? "/contactus" : "/projects"}
+                to={isAboutPage ? "/contactus" : "/aboutus#progress-report"}
                 className="inline-flex items-center gap-2 rounded-full border border-[#d6dbcd] bg-white px-6 py-3.5 text-sm font-semibold text-[#263624] transition hover:border-[#9aaa7d] hover:bg-[#f7f8f4]"
               >
-                {isAboutPage ? "Book Consultation" : "View Projects"}
+                {isAboutPage ? "Book Consultation" : "2015–2026 Progress Report"}
               </Link>
             </div>
           </div>

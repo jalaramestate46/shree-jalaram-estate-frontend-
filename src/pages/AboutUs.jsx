@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { FiArrowRight, FiArrowUpRight, FiExternalLink, FiX } from "react-icons/fi";
 import AboutStorySection from "../components/AboutStorySection";
+import ProgressReportSection from "../components/ProgressReportSection";
 import ReviewsCarousel from "../components/ReviewsCarousel";
 import { aboutService } from "../service/aboutService";
 import { reviewsService } from "../service/reviewsService";
@@ -346,6 +347,9 @@ const AboutUs = () => {
 
         {/* About Story Section */}
         <AboutStorySection story={aboutStory} isLoading={aboutLoading} />
+
+        {/* 2015–2026 Scroll-Animated Progress Report */}
+        <ProgressReportSection />
 
         {/* Our Specialization - Architectural 3x2 Showcase */}
         <section className="page-container">
